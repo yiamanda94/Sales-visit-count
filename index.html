@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<!--
+  督導管理系統 — 訪頻達成（由 v509 執行追蹤儀表板瘦身而來，只保留「訪頻」）
+  ・輸入：客戶資料（必要）＋拜訪表（位置報表）或工作列表（擇一，兩者都給時預設用拜訪表）；
+    也可拖入「訪銷人員通路巡訪月報表」Excel，會自動讀取其中「主要通路組合各年度／RD.主要通路組合(訪次標準)」更新訪次標準。
+  ・判定（比照月報 Excel 的 Power Query 邏輯）：
+    目標店家＝客戶資料中「營業中」且「客戶等級 S」，且（通路別, 店家型態, 店家等級）在當年度訪次標準表內（即「主要通路」）。
+    同一店家代碼多筆 S 列只算一家；執行人員不同時主要訪員記「重複主訪」。
+    處所訪況：當月實際訪次 ≥ 訪次標準 → 達成，否則未達（訪次不限主訪本人）。
+    目標店家總數 A＝Σ各通路 ROUNDUP(店家數 × 訪頻參數)（預設全部 1；v1.3 起 CVS 由 0.7 改為 1）；B＝拜訪總次數；C＝B÷A；
+    D＝Σ各通路 MAX(0, A通路 − E通路)；E＝達成家數；F＝1 − D÷A。
+  ・畫面文字不用灰色系；日期與月份一律新到舊。
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>督導管理系統 — 訪頻達成</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#000;--muted:#3d5a80;--accent:#2563eb;--accent2:#60a5fa;
+  --ok:#16a34a;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--bad:#dc2626;--bad-bg:#fee2e2;
+  --grad:linear-gradient(135deg,var(--accent),var(--accent2));--shadow:0 4px 14px rgba(15,23,42,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button{font:inherit;cursor:pointer}
+.hdr{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;padding:.45rem 1rem;display:flex;align-items:center;gap:.8rem;position:sticky;top:0;z-index:20;border-bottom:2px solid var(--accent)}
+.hdr h1{font-size:1rem;font-weight:800;white-space:nowrap}
+.hdr .ver{font-size:.72rem;font-weight:800;padding:.1rem .45rem;border-radius:99px;background:rgba(96,165,250,.25);color:#bfdbfe}
+.hdr .vo{font-size:.72rem;font-weight:800;padding:.1rem .5rem;border-radius:99px;background:#fde68a;color:#78350f}
+.hdr .sp{flex:1}
+.backbtn{background:#fff;color:#0f172a;border:none;border-radius:.45rem;padding:.3rem .75rem;font-size:.85rem;font-weight:900}
+.backbtn:hover{background:#dbeafe}
+.backbtn:disabled{background:rgba(255,255,255,.12);color:#93c5fd;cursor:default}
+.backbtn .bt{font-weight:600;font-size:.75rem;color:#1d4ed8;margin-left:.3rem}
+.backbtn:disabled .bt{color:#93c5fd}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:.45rem;padding:.3rem .65rem;font-size:.82rem;font-weight:700}
+.hbtn:hover{background:rgba(255,255,255,.2)}
+.hidden{display:none!important}
+
+/* 入口 */
+#entry{max-width:880px;margin:2.2rem auto;padding:0 1rem}
+.badge-big{text-align:center;margin-bottom:1.2rem}
+.badge-big .t{font-size:2rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge-big .s{color:var(--muted);font-weight:700;font-size:.85rem;margin-top:.2rem}
+.drop{border:2.5px dashed #93c5fd;border-radius:1rem;background:#fff;padding:2.2rem 1rem;text-align:center;transition:.15s}
+.drop.over{background:#eff6ff;border-color:var(--accent)}
+.drop .big{font-size:1.15rem;font-weight:800}
+.drop .small{color:var(--muted);margin-top:.4rem;font-size:.85rem;line-height:1.6}
+.btn{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:.5rem;padding:.42rem .9rem;font-weight:800}
+.btn.pri{background:var(--grad);color:#fff;border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:.2rem .55rem;font-size:.8rem;white-space:nowrap}
+.btn.red{color:var(--bad);border-color:#fca5a5}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.filelist{margin-top:1rem;background:#fff;border:1px solid var(--line);border-radius:.8rem;overflow:hidden}
+.filelist table{width:100%;border-collapse:collapse}
+.filelist td,.filelist th{padding:.45rem .7rem;border-bottom:1px solid var(--line);text-align:left;font-size:.85rem}
+.filelist th{background:#eff6ff;color:#1e3a8a}
+.kind{display:inline-block;border-radius:99px;padding:.05rem .5rem;font-size:.75rem;font-weight:800}
+.k-cust{background:#dbeafe;color:#1e40af}.k-visit{background:#dcfce7;color:#166534}.k-task{background:#fef3c7;color:#92400e}.k-std{background:#ede9fe;color:#5b21b6}.k-none{background:#fee2e2;color:#991b1b}
+.need{margin-top:.8rem;font-size:.85rem;line-height:1.7;color:var(--muted)}
+.need b{color:var(--text)}
+.need .okc{color:var(--ok);font-weight:800}.need .noc{color:var(--bad);font-weight:800}
+.log{margin-top:.6rem;font-size:.8rem;color:#7c3aed;min-height:1.2em}
+
+/* 主畫面 */
+#app{padding:.8rem 1rem 2rem}
+.fbar{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.55rem .75rem;display:flex;flex-direction:column;gap:.4rem;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.frow{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.flab{font-size:.75rem;font-weight:800;color:#1e3a8a;min-width:4.2rem}
+.chip{border:1px solid #bfdbfe;background:#fff;color:#1e3a8a;border-radius:99px;padding:.16rem .62rem;font-size:.8rem;font-weight:700}
+.chip:hover{background:#eff6ff}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+select,input[type=text],input[type=number]{font:inherit;border:1px solid #bfdbfe;border-radius:.4rem;padding:.2rem .45rem;background:#fff;color:var(--text)}
+.range{font-size:.8rem;color:var(--muted);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.55rem;margin:.7rem 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.55rem .75rem;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.kpi .l{font-size:.74rem;font-weight:800;color:var(--muted)}
+.kpi .v{font-size:1.45rem;font-weight:900;margin-top:.1rem}
+.kpi .h{font-size:.7rem;color:var(--muted);margin-top:.1rem}
+.kpi.main{border:2px solid var(--accent)}
+.tabs{display:flex;gap:.3rem;border-bottom:2px solid var(--line);margin-top:.3rem}
+.tab{border:none;background:none;padding:.45rem .9rem;font-weight:800;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 .8rem .8rem;padding:.7rem}
+.tools{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-bottom:.55rem}
+.tools .lbl{font-size:.78rem;font-weight:800;color:#1e3a8a}
+.tbl-wrap{overflow:auto;max-height:calc(100vh - 330px);border:1px solid var(--line);border-radius:.5rem}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:.84rem}
+table.t th{position:sticky;top:0;background:#1e293b;color:#fff;padding:.42rem .5rem;font-weight:800;white-space:nowrap;text-align:center;z-index:2;cursor:default}
+table.t th.sort{cursor:pointer}
+table.t th.sort:hover{background:#334155}
+table.t td{padding:.34rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+table.t td.l{text-align:left}
+table.t td.c{text-align:center}
+table.t tr:hover td{background:#eff6ff}
+table.t tr.lv0 td{background:#f1f5ff;font-weight:800}
+table.t tr.lv0:hover td{background:#e0e9ff}
+table.t tr.tot td{background:#1e3a8a;color:#fff;font-weight:900;position:sticky;bottom:0}
+.tg{display:inline-block;width:1.1rem;color:var(--accent);font-weight:900;cursor:pointer;user-select:none}
+.pct{display:inline-block;min-width:4.2rem;border-radius:.35rem;padding:.05rem .35rem;font-weight:900;text-align:right}
+.p-ok{background:var(--ok-bg);color:var(--ok)}.p-warn{background:var(--warn-bg);color:var(--warn)}.p-bad{background:var(--bad-bg);color:var(--bad)}
+tr.tot .pct{background:rgba(255,255,255,.18);color:#fff}
+.dbtn{border:1px solid #fca5a5;background:#fff5f5;color:var(--bad);border-radius:99px;padding:.05rem .55rem;font-weight:900;font-size:.82rem}
+.dbtn:hover{background:var(--bad);color:#fff}
+.dbtn.ok{border-color:#86efac;background:#f0fdf4;color:var(--ok)}
+.dbtn.ok:hover{background:var(--ok);color:#fff}
+.dbtn.sec{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+.dbtn.sec:hover{background:#1d4ed8;color:#fff}
+.st-sec{background:#dbeafe;color:#1d4ed8}
+tr.tot .dbtn{background:rgba(255,255,255,.15);border-color:#fecaca;color:#fff}
+.staffsel{min-width:220px}
+.lnk{color:var(--bad);font-weight:800;text-decoration:underline;cursor:pointer}
+tr.tot .lnk{color:#fecaca}
+.zero{color:#93c5fd}
+tr.tot td b{color:#fff!important}
+.st{display:inline-block;border-radius:99px;padding:.02rem .5rem;font-weight:800;font-size:.76rem}
+.st-ok{background:var(--ok-bg);color:var(--ok)}.st-bad{background:var(--bad-bg);color:var(--bad)}
+.colhint{font-size:.66rem;font-weight:700;color:#bfdbfe;display:block}
+.pathbar{display:inline-flex;gap:.3rem;align-items:center;background:#fef3c7;border:1px solid #fcd34d;border-radius:99px;padding:.1rem .3rem .1rem .6rem;font-size:.8rem;font-weight:700;color:#78350f}
+.pathbar button{border:none;background:#fcd34d;border-radius:99px;width:1.3rem;height:1.3rem;font-weight:900;color:#78350f}
+.more{margin:.5rem auto;display:block}
+.set-grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.4fr);gap:1rem}
+.card{border:1px solid var(--line);border-radius:.7rem;padding:.7rem .8rem}
+.card h3{font-size:.92rem;margin-bottom:.5rem;color:#1e3a8a}
+.card p,.card li{font-size:.83rem;line-height:1.7}
+.card ul{padding-left:1.2rem}
+.card label{font-size:.85rem;display:flex;gap:.4rem;align-items:center;margin:.25rem 0}
+.mini{border-collapse:collapse;width:100%;font-size:.82rem}
+.mini th,.mini td{border-bottom:1px solid var(--line);padding:.25rem .4rem;text-align:left}
+.mini th{background:#eff6ff;color:#1e3a8a;position:sticky;top:0}
+.mini input[type=number]{width:4.2rem}
+.mini input[type=text]{width:100%}
+.scroll{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:.45rem}
+.warnline{color:var(--warn);font-weight:700;font-size:.8rem}
+dialog{border:none;border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);max-width:560px;width:92vw;margin:auto}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+dialog h3{margin-bottom:.6rem}
+.offgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.3rem;margin:.5rem 0 .8rem;max-height:260px;overflow:auto}
+.offgrid label{font-size:.85rem;display:flex;gap:.3rem;align-items:center}
+.pwgate{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#0f172a,#1e3a8a);display:flex;align-items:center;justify-content:center;padding:1rem}
+.pwcard{background:#fff;border-radius:1.1rem;padding:1.8rem 1.6rem;width:min(360px,94vw);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:.6rem}
+.pwicon{font-size:2.4rem}.pwcard h2{font-size:1.2rem}.pwcard p{color:var(--muted);font-size:.88rem}
+.pwcard input[type=password]{font-size:1.05rem;padding:.55rem .7rem;border:2px solid #bfdbfe;border-radius:.55rem;text-align:center}
+.pwcard input[type=password]:focus{outline:none;border-color:var(--accent)}
+.pwcard input::placeholder{color:#60a5fa}
+.pwrem{font-size:.82rem;color:var(--muted);display:flex;gap:.35rem;align-items:center;justify-content:center}
+.pwerr{color:var(--bad);font-weight:800;font-size:.85rem;min-height:1.1em}
+.pwcard .btn{padding:.55rem;font-size:1rem}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:.55rem 1rem;border-radius:.6rem;font-weight:700;z-index:99;box-shadow:var(--shadow)}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .hdr,.tabs,.tools,.fbar .chip:not(.on),#entry,.noprint{display:none!important}
+  .tbl-wrap{max-height:none;overflow:visible;border:none}
+  table.t th{position:static}table.t tr.tot td{position:static}
+  body{background:#fff}.panel{border:none;padding:0}
+  @page{size:A4 landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <button class="backbtn hidden" id="btn-back" type="button" disabled title="回到上一個畫面（也可以用滑鼠側鍵或 Alt＋←）">← 返回<span class="bt" id="back-to"></span></button>
+  <h1>📈 督導管理系統 — 訪頻達成</h1>
+  <span class="ver" id="ver-badge"></span>
+  <span class="vo hidden" id="vo-badge">🔒 檢視版</span>
+  <span class="sp"></span>
+  <button class="hbtn noimp" id="btn-import" type="button">📥 匯入資料</button>
+  <button class="hbtn needdata" id="btn-xlsx" type="button">📊 匯出 Excel</button>
+  <button class="hbtn needdata noimp" id="btn-snap" type="button">🔒 另存檢視版</button>
+  <button class="hbtn needdata noimp" id="btn-gh" type="button" title="產生 data.json，上傳到 GitHub 的 Sales-visit-count 網站，大家打開網頁就會看到最新資料">🌐 產生 GitHub 資料檔</button>
+  <button class="hbtn needdata" id="btn-print" type="button">🖨️ 列印</button>
+  <button class="hbtn hidden" id="btn-lock" type="button" title="清除這台裝置記住的密碼">🔐 登出</button>
+</header>
+
+<section id="entry">
+  <div class="badge-big"><div class="t">訪頻達成</div><div class="s" id="entry-ver"></div></div>
+  <div class="drop" id="drop">
+    <div class="big">把 Excel／CSV 檔（或整個資料夾）拖到這裡</div>
+    <div class="small">需要：<b>客戶資料</b>＋<b>拜訪表</b>（業務王位置報表）或 <b>工作列表</b><br>
+      選填：<b>訪銷人員通路巡訪月報表</b>（自動讀取裡面的訪次標準表）<br>系統依表頭自動辨識檔案種類，可分次拖入</div>
+    <div class="row" style="justify-content:center;margin-top:1rem">
+      <button class="btn" id="btn-pick" type="button">選擇檔案…</button>
+      <button class="btn" id="btn-pickdir" type="button">選擇資料夾…</button>
+    </div>
+    <input type="file" id="inp-files" multiple accept=".xlsx,.xls,.csv" class="hidden">
+    <input type="file" id="inp-dir" webkitdirectory multiple class="hidden">
+  </div>
+  <div class="filelist hidden" id="filelist"></div>
+  <div class="need" id="need"></div>
+  <div class="row" style="margin-top:.8rem;justify-content:center">
+    <button class="btn red sm hidden" id="btn-clear" type="button">清除已匯入</button>
+    <button class="btn pri" id="btn-go" type="button" disabled>進入看板 →</button>
+  </div>
+  <div class="log" id="log"></div>
+</section>
+
+<main id="app" class="hidden">
+  <div class="fbar">
+    <div class="frow"><span class="flab">月份</span><select id="sel-month"></select><span class="range" id="range"></span><span class="range" id="std-note"></span></div>
+    <div class="frow" id="fr-branch"><span class="flab">營業處</span></div>
+    <div class="frow" id="fr-office"><span class="flab">營業所/課</span></div>
+    <div class="frow" id="fr-channel"><span class="flab">通路別</span></div>
+    <div class="frow" id="fr-staff"><span class="flab">訪員</span></div>
+    <div class="range" style="font-size:.72rem">點一下＝只看這一個；按住 Ctrl（Mac 用 ⌘）再點可以多選；再點一次已選的按鈕回到全部</div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs">
+    <button class="tab on" data-tab="pivot" type="button">📋 月報總表</button>
+    <button class="tab" data-tab="detail" type="button">🏪 店家明細</button>
+    <button class="tab" data-tab="settings" type="button">⚙️ 訪次標準與規則</button>
+  </div>
+  <div class="panel" id="p-pivot">
+    <div class="tools">
+      <span class="lbl">列的展開方式</span>
+      <span id="presets"></span>
+      <span class="lbl" style="margin-left:.6rem">自訂</span><span id="dimsel"></span>
+      <button class="btn sm" id="btn-collapse" type="button">全部收合</button>
+      <button class="btn sm" id="btn-expand" type="button">全部展開</button>
+    </div>
+    <div class="tbl-wrap" id="pivot-wrap"></div>
+  </div>
+  <div class="panel hidden" id="p-detail">
+    <div class="tools">
+      <span class="lbl">處所訪況</span>
+      <button class="chip" data-st="未達" type="button">未達</button>
+      <button class="chip" data-st="未去" type="button">尚未拜訪（0 次）</button>
+      <button class="chip" data-st="達成" type="button">達成</button>
+      <button class="chip" data-st="次要" type="button">次要通路</button>
+      <button class="chip" data-st="全部" type="button">全部</button>
+      <input type="text" id="q" placeholder="搜尋店名／代碼／訪員" style="width:200px">
+      <span id="pathbar"></span>
+      <span class="range" id="detail-count"></span>
+    </div>
+    <div class="tbl-wrap" id="detail-wrap"></div>
+  </div>
+  <div class="panel hidden" id="p-settings"></div>
+</main>
+
+<dialog id="dlg-snap">
+  <h3>🔒 另存檢視版</h3>
+  <p style="font-size:.85rem;line-height:1.6;color:var(--muted)">檢視版只含勾選營業所的資料，收到的人只能看、不能重新匯入或改訪次標準（📊 匯出 Excel、🖨️ 列印照常可用）。</p>
+  <div class="row" style="margin-top:.6rem"><button class="btn sm" id="snap-all" type="button">全選</button><button class="btn sm" id="snap-none" type="button">全不選</button></div>
+  <div class="offgrid" id="snap-offices"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn" id="snap-cancel" type="button">取消</button>
+    <button class="btn" id="snap-each" type="button">每個營業所各存一份</button>
+    <button class="btn pri" id="snap-one" type="button">合成一份</button>
+  </div>
+</dialog>
+
+<script id="fv-main">
+'use strict';
+const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const APP = { ver: '訪頻版 v1.7', time: '2026-11-30' };
+
+/* ===================== 預設值（來自 115.10.30 月報 Excel） ===================== */
+const DEFAULT_STD = {"2026":[["CVS通路","OK","CVS",1],["CVS通路","全家","CVS",1],["CVS通路","統一","CVS",1],["CVS通路","萊爾富","CVS",1],["即飲通路","即飲通路","A",2],["連鎖超市通路","全聯社","連鎖超市A",4],["連鎖超市通路","全聯社","連鎖超市B",2],["連鎖超市通路","美廉社","連鎖超市B",1],["連鎖超市通路","美廉社","連鎖超市C",1],["連鎖超市通路","家樂福超市","連鎖超市A",1],["連鎖超市通路","家樂福超市","連鎖超市C",1],["量販通路","大全聯","量販A",4],["量販通路","大全聯","量販B",3],["量販通路","大潤發","量販A",4],["量販通路","大潤發","量販B",3],["量販通路","家樂福量販店","量販A",4],["量販通路","家樂福量販店","量販B",3],["量販通路","家樂福量販店","量販C",2],["量販通路","愛買","量販A",4],["量販通路","愛買","量販B",3],["量販通路","愛買","量販C",2],["傳統通路","814","系統店A",2],["傳統通路","大九九","系統店B",1],["傳統通路","大港","系統店A",2],["傳統通路","大買家","系統店A",2],["傳統通路","小北百貨","系統店A",2],["傳統通路","小北百貨","系統店B",2],["傳統通路","北海道","系統店A",2],["傳統通路","自由聯盟","系統店A",2],["傳統通路","自由聯盟","系統店B",1],["傳統通路","利來福","系統店A",2],["傳統通路","利來福","系統店B",1],["傳統通路","統冠","系統店A",2],["傳統通路","喜互惠","系統店A",2],["傳統通路","喜美超市","系統店A",2],["傳統通路","傳統通路","A",2],["傳統通路","傳統通路","B",1],["傳統通路","傳統通路","五大A",8],["傳統通路","傳統通路","五大B",4],["傳統通路","傳統通路","五大C",2],["傳統通路","楓康超市","系統店B",1],["傳統通路","輕鬆購","系統店A",2]],"2025":[["CVS通路","OK","CVS",1],["CVS通路","全家","CVS",1],["CVS通路","統一","CVS",1],["CVS通路","萊爾富","CVS",1],["即飲通路","即飲通路","A",2],["連鎖超市通路","全聯社","連鎖超市A",4],["連鎖超市通路","全聯社","連鎖超市B",2],["連鎖超市通路","美廉社","連鎖超市B",1],["連鎖超市通路","美廉社","連鎖超市C",1],["連鎖超市通路","家樂福超市","連鎖超市A",1],["連鎖超市通路","家樂福超市","連鎖超市C",1],["量販通路","大潤發","量販A",4],["量販通路","大潤發","量販B",3],["量販通路","家樂福量販店","量販A",4],["量販通路","家樂福量販店","量販B",3],["量販通路","家樂福量販店","量販C",2],["量販通路","愛買","量販A",4],["量販通路","愛買","量販B",3],["量販通路","愛買","量販C",2],["傳統通路","814","系統店A",2],["傳統通路","大九九","系統店B",1],["傳統通路","大港","系統店A",2],["傳統通路","大買家","系統店A",2],["傳統通路","小北百貨","系統店A",2],["傳統通路","小北百貨","系統店B",1],["傳統通路","北海道","系統店A",2],["傳統通路","自由聯盟","系統店A",2],["傳統通路","自由聯盟","系統店B",1],["傳統通路","利來福","系統店A",2],["傳統通路","利來福","系統店B",1],["傳統通路","統冠","系統店A",2],["傳統通路","喜互惠","系統店A",2],["傳統通路","喜美超市","系統店A",2],["傳統通路","傳統通路","A",2],["傳統通路","傳統通路","B",1],["傳統通路","楓康超市","系統店B",1],["傳統通路","輕鬆購","系統店A",2]]};
+const DEFAULT_PARAM = { '傳統通路': 1, 'CVS通路': 1, '連鎖超市通路': 1, '量販通路': 1, '即飲通路': 1 };
+const CH_ORDER = ['傳統通路', 'CVS通路', '連鎖超市通路', '量販通路', '即飲通路'];
+const BRANCH_ORDER = ['北部', '桃園', '臺中', '嘉義', '臺南', '高雄', '花蓮'];
+const DIMS = { branch: '營業處', office: '營業所/課', channel: '通路別', type: '店家型態', level: '店家等級', staff: '主要訪員', tier: '通路組合' };
+const PRESETS = [
+  { name: '營業所→通路（月報）', dims: ['office', 'channel'] },
+  { name: '通路→營業所', dims: ['channel', 'office'] },
+  { name: '營業所→主要訪員', dims: ['office', 'staff'] },
+  { name: '營業所→通路→等級', dims: ['office', 'channel', 'level'] },
+  { name: '營業處→營業所', dims: ['branch', 'office'] },
+  { name: '營業所→通路組合→通路', dims: ['office', 'tier', 'channel'] },
+];
+const LS_KEY = 'fv-settings-v2';
+
+/* ===================== 狀態 ===================== */
+const S = {
+  files: [],             // {name,size,kind,info}
+  cust: [],              // 營業中＋客戶等級S 的客戶資料列（未套訪次標準）
+  custTotal: 0,
+  recs: { visit: [], task: [] },  // {code, ymd, mistap}
+  settings: loadSettings(),
+  month: '', filters: { branch: new Set(), office: new Set(), channel: new Set(), staff: new Set() },
+  dims: ['office', 'channel'], collapsed: new Set(),
+  detail: { st: '未達', q: '', path: [], sortKey: 'gap', sortDir: -1, limit: 500 },
+  tab: 'pivot', viewOnly: false, site: false, pw: '', snapMeta: null, nav: [],
+  cache: null,
+};
+function defaultSettings() {
+  return { std: JSON.parse(JSON.stringify(DEFAULT_STD)), param: { ...DEFAULT_PARAM }, dedupeDay: true, excludeMistap: true, source: 'auto', stdFromFile: '' };
+}
+function loadSettings() {
+  const d = defaultSettings();
+  try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s && s.std) return Object.assign(d, s); } catch (e) { }
+  // 舊版（v1.0～v1.2）設定沿用訪次標準與規則，但 CVS 參數改成 1
+  try { const o = JSON.parse(localStorage.getItem('fv-settings-v1') || 'null'); if (o && o.std) { Object.assign(d, o); d.param = Object.assign({}, d.param, { 'CVS通路': 1 }); localStorage.setItem(LS_KEY, JSON.stringify(d)); } } catch (e) { }
+  return d;
+}
+function saveSettings() { if (S.viewOnly) return; try { localStorage.setItem(LS_KEY, JSON.stringify(S.settings)); } catch (e) { } }
+
+/* ===================== 小工具 ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const zh = (a, b) => String(a).localeCompare(String(b), 'zh-Hant-TW');
+const str = v => (v == null ? '' : String(v)).trim();
+const fmtN = n => (n == null || isNaN(n)) ? '—' : Math.round(n).toLocaleString('en-US');
+const fmt2 = n => (n == null || !isFinite(n)) ? '—' : n.toFixed(2);
+const fmtP = f => (f == null || !isFinite(f)) ? '—' : (f * 100).toFixed(1) + '%';
+const pctCls = f => f == null ? '' : f >= 0.99999 ? 'p-ok' : f >= 0.95 ? 'p-warn' : 'p-bad';
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function log(msg) { $('log').textContent = msg; }
+function normChannel(v) { const s = str(v).split(/[,，]/).map(x => x.trim()).filter(Boolean); return s[0] || ''; }
+function normOffice(v) { return str(v).replace(/營業所$/, ''); }
+function normBranch(v) { return str(v).replace(/營業處$/, ''); }
+const pad2 = n => String(n).padStart(2, '0');
+function toYmd(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad2(v.getMonth() + 1)}-${pad2(v.getDate())}`;
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; }
+  const s = String(v).trim();
+  let m = s.match(/(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/);
+  if (m) return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+  m = s.match(/^(\d{3})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if (m) return `${+m[1] + 1911}-${pad2(m[2])}-${pad2(m[3])}`;
+  return '';
+}
+function officeRank(o) { return o.endsWith('課') ? 1 : 0; }
+const cmpOffice = (a, b) => (officeRank(a) - officeRank(b)) || zh(a, b);
+const cmpBranch = (a, b) => { const ia = BRANCH_ORDER.indexOf(a), ib = BRANCH_ORDER.indexOf(b); return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || zh(a, b); };
+const CH_SORT = CH_ORDER.concat(['室內外點', '菸酒專']);
+const cmpChannel = (a, b) => { const ia = CH_SORT.indexOf(a), ib = CH_SORT.indexOf(b); return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || zh(a, b); };
+const CMP = { branch: cmpBranch, office: cmpOffice, channel: cmpChannel, type: zh, level: zh, staff: (a, b) => (a === '重複主訪') - (b === '重複主訪') || zh(a, b), tier: zh };
+const okRank = s => s.ok === true ? 2 : s.ok === false ? 0 : 1;
+
+/* ===================== 匯入：讀檔 → 表格 ===================== */
+async function readAnyFile(file) {
+  if (!window.XLSX) throw new Error('讀取 Excel 的元件（SheetJS）沒有載入，請確認電腦可連網後重新開啟本檔');
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true, dense: true });
+  return wb.SheetNames.map(n => ({ name: n, aoa: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }) }));
+}
+function findHeaderRow(aoa, must) {
+  for (let i = 0; i < Math.min(6, aoa.length); i++) {
+    const r = (aoa[i] || []).map(str);
+    if (must.every(k => r.includes(k))) return i;
+  }
+  return -1;
+}
+// 依表頭辨識並解析一份活頁簿；回傳 {kind, info}
+function ingestWorkbook(name, sheets) {
+  const out = [];
+  const stdSheet = sheets.find(s => s.name === '主要通路組合各年度') || sheets.find(s => /RD\.主要通路組合/.test(s.name));
+  if (stdSheet) {
+    const t = parseStdSheet(stdSheet);
+    if (t) { Object.assign(S.settings.std, t); S.settings.stdFromFile = name; saveSettings(); out.push({ kind: 'std', info: '訪次標準 ' + Object.keys(t).sort().reverse().map(y => `${y}年 ${t[y].length} 筆`).join('、') }); }
+  }
+  for (const sh of sheets) {
+    const aoa = sh.aoa; if (!aoa || !aoa.length) continue;
+    let h;
+    if ((h = findHeaderRow(aoa, ['店家代碼', '客戶等級', '營業所/課', '店家等級', '營業狀態', '執行人員'])) >= 0) out.push(parseCustomer(aoa, h));
+    else if ((h = findHeaderRow(aoa, ['店家代碼', '打卡時間', '訪店執行事項'])) >= 0) out.push(parseVisit(aoa, h));
+    else if ((h = findHeaderRow(aoa, ['店家代碼', '打卡時間', '工作流程'])) >= 0) out.push(parseTask(aoa, h));
+  }
+  return out;
+}
+function parseStdSheet(sh) {
+  const aoa = sh.aoa; const t = {};
+  if (sh.name === '主要通路組合各年度') {
+    const h = findHeaderRow(aoa, ['年份', '通路別', '店家型態名稱', '店家階級', '訪次']); if (h < 0) return null;
+    for (const r of aoa.slice(h + 1)) { const y = str(r[0]); if (!/^\d{4}$/.test(y) || !str(r[1])) continue; (t[y] = t[y] || []).push([str(r[1]), str(r[2]), str(r[3]), +r[4] || 0]); }
+  } else { // RD 版：左右兩組並排，每組 5 欄，第一列是年份
+    const h = findHeaderRow(aoa, ['年份', '通路別', '店家型態名稱', '店家階級', '訪次']); if (h < 0) return null;
+    const hr = aoa[h].map(str);
+    hr.forEach((c, ci) => {
+      if (c !== '年份') return;
+      for (const r of aoa.slice(h + 1)) { const y = str(r[ci]); if (!/^\d{4}$/.test(y) || !str(r[ci + 1])) continue; (t[y] = t[y] || []).push([str(r[ci + 1]), str(r[ci + 2]), str(r[ci + 3]), +r[ci + 4] || 0]); }
+    });
+  }
+  return Object.keys(t).length ? t : null;
+}
+function colIdx(hr, name) { return hr.findIndex(c => str(c) === name); }
+function parseCustomer(aoa, h) {
+  const hr = aoa[h]; const ix = {};
+  ['店家代碼', '店家名稱', '店家型態', '通路別', '店家等級', '店家所屬區域', '營業狀態', '客戶等級', '營業處名稱', '營業所/課', '執行人員'].forEach(k => ix[k] = colIdx(hr, k));
+  let total = 0, kept = 0;
+  for (let i = h + 1; i < aoa.length; i++) {
+    const r = aoa[i]; const code = str(r[ix['店家代碼']]); if (!code) continue; total++;
+    if (str(r[ix['營業狀態']]) !== '營業中') continue;
+    if (str(r[ix['客戶等級']]) !== 'S') continue;
+    S.cust.push({ code, name: str(r[ix['店家名稱']]), type: str(r[ix['店家型態']]), channel: normChannel(r[ix['通路別']]), level: str(r[ix['店家等級']]), branch: normBranch(r[ix['營業處名稱']]), office: normOffice(r[ix['營業所/課']]), staff: str(r[ix['執行人員']]) });
+    kept++;
+  }
+  S.custTotal += total;
+  return { kind: 'cust', info: `${total.toLocaleString()} 列，營業中且客戶等級 S：${kept.toLocaleString()} 列` };
+}
+function parseVisit(aoa, h) {
+  const hr = aoa[h].map(str); const sub = (aoa[h + 1] || []).map(str);
+  const iCode = colIdx(hr, '店家代碼'), iTime = colIdx(hr, '打卡時間'), iMon = colIdx(hr, '月份');
+  const iExec = colIdx(hr, '訪店執行事項');
+  let iEnd = hr.findIndex((c, k) => k > iExec && c); if (iEnd < 0) iEnd = hr.length;
+  const hasSub = sub.some(c => c === '操作誤按' || c === '日常巡訪(含商化作業)');
+  const iMis = hasSub ? sub.indexOf('操作誤按') : -1;
+  const start = h + (hasSub ? 2 : 1); let n = 0; const months = new Set();
+  for (let i = start; i < aoa.length; i++) {
+    const r = aoa[i]; const code = str(r[iCode]); if (!code) continue;
+    const ymd = toYmd(r[iTime]) || toYmd(iMon >= 0 ? r[iMon] : ''); if (!ymd) continue;
+    let mistap = false;
+    if (iMis >= 0 && str(r[iMis])) { mistap = true; for (let k = iExec; k < iEnd; k++) if (k !== iMis && str(r[k])) { mistap = false; break; } }
+    S.recs.visit.push({ code, ymd, mistap }); n++; months.add(ymd.slice(0, 7));
+  }
+  return { kind: 'visit', info: `${n.toLocaleString()} 筆拜訪（${[...months].sort().reverse().join('、')}）` };
+}
+function parseTask(aoa, h) {
+  const hr = aoa[h].map(str); const iCode = colIdx(hr, '店家代碼'), iTime = colIdx(hr, '打卡時間');
+  let n = 0; const months = new Set();
+  for (let i = h + 1; i < aoa.length; i++) {
+    const r = aoa[i]; const code = str(r[iCode]); const ymd = toYmd(r[iTime]); if (!code || !ymd) continue;
+    S.recs.task.push({ code, ymd, mistap: false }); n++; months.add(ymd.slice(0, 7));
+  }
+  return { kind: 'task', info: `${n.toLocaleString()} 筆已打卡工作（${[...months].sort().reverse().join('、')}）` };
+}
+async function handleFiles(files) {
+  files = files.filter(f => /\.(xlsx|xls|csv)$/i.test(f.name) && !/^~\$/.test(f.name));
+  if (!files.length) { log('沒有可讀的 xlsx／xls／csv 檔'); return; }
+  for (const f of files) {
+    if (S.files.some(x => x.name === f.name && x.size === f.size)) { log(`已匯入過：${f.name}（略過）`); continue; }
+    log(`讀取中：${f.name}…`);
+    await new Promise(r => setTimeout(r, 20));
+    try {
+      const res = ingestWorkbook(f.name, await readAnyFile(f));
+      if (!res.length) S.files.push({ name: f.name, size: f.size, kind: 'none', info: '認不出是哪種檔案（找不到客戶資料／拜訪表／工作列表的表頭）' });
+      res.forEach(r => S.files.push({ name: f.name, size: f.size, ...r }));
+    } catch (e) { S.files.push({ name: f.name, size: f.size, kind: 'none', info: '讀取失敗：' + e.message }); }
+  }
+  S.cache = null; log(''); renderEntry();
+}
+function collectDropped(dt) {
+  const items = [...(dt.items || [])].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length) return Promise.resolve([...dt.files]);
+  const out = [];
+  const walk = e => new Promise(res => {
+    if (e.isFile) e.file(f => { out.push(f); res(); }, () => res());
+    else if (e.isDirectory) { const rd = e.createReader(); const all = []; const next = () => rd.readEntries(es => { if (!es.length) Promise.all(all.map(walk)).then(res); else { all.push(...es); next(); } }, () => res()); next(); }
+    else res();
+  });
+  return Promise.all(items.map(walk)).then(() => out);
+}
+
+/* ===================== 入口畫面 ===================== */
+const KIND = { cust: ['k-cust', '客戶資料'], visit: ['k-visit', '拜訪表'], task: ['k-task', '工作列表'], std: ['k-std', '訪次標準'], none: ['k-none', '無法辨識'] };
+function renderEntry() {
+  const fl = $('filelist');
+  fl.classList.toggle('hidden', !S.files.length); $('btn-clear').classList.toggle('hidden', !S.files.length);
+  fl.innerHTML = '<table><tr><th>檔名</th><th>種類</th><th>內容</th></tr>' + S.files.map(f => `<tr><td>${esc(f.name)}</td><td><span class="kind ${KIND[f.kind][0]}">${KIND[f.kind][1]}</span></td><td>${esc(f.info)}</td></tr>`).join('') + '</table>';
+  const hasC = S.cust.length > 0, hasV = S.recs.visit.length > 0, hasT = S.recs.task.length > 0;
+  $('need').innerHTML = `客戶資料：${hasC ? '<span class="okc">✔ 已匯入</span>' : '<span class="noc">✘ 尚未匯入（必要）</span>'}　｜　拜訪來源：${hasV ? '<span class="okc">✔ 拜訪表</span>' : ''}${hasV && hasT ? '＋' : ''}${hasT ? '<span class="okc">✔ 工作列表</span>' : ''}${!hasV && !hasT ? '<span class="noc">✘ 尚未匯入（拜訪表或工作列表擇一）</span>' : ''}${hasV && hasT ? '（預設用拜訪表計算，可在「訪次標準與規則」切換）' : ''}<br>訪次標準：${S.settings.stdFromFile ? '取自 <b>' + esc(S.settings.stdFromFile) + '</b>' : '內建（115.10.30 月報表）'}`;
+  $('btn-go').disabled = !(hasC && (hasV || hasT));
+}
+function clearAll() { S.files = []; S.cust = []; S.custTotal = 0; S.recs = { visit: [], task: [] }; S.cache = null; renderEntry(); }
+
+/* ===================== 計算核心 ===================== */
+function srcName() { const s = S.settings.source; if (s === 'task' && S.recs.task.length) return 'task'; if (s === 'visit' && S.recs.visit.length) return 'visit'; return S.recs.visit.length ? 'visit' : 'task'; }
+function stdYearFor(month) { const ys = Object.keys(S.settings.std).sort(); const y = month.slice(0, 4); if (S.settings.std[y]) return y; const lower = ys.filter(x => x <= y); return lower.length ? lower[lower.length - 1] : ys[ys.length - 1]; }
+function stdMapFor(year) { const m = new Map(); for (const [c, t, l, n] of (S.settings.std[year] || [])) { const k = c + '|' + t + '|' + l; m.set(k, Math.max(m.get(k) || 0, +n || 0)); } return m; }
+function buildCache() {
+  const src = srcName(); const recs = S.recs[src];
+  const byMonth = new Map(); // ym -> {cnt: Map code->n, minD, maxD}
+  const seen = new Set();
+  for (const r of recs) {
+    if (S.settings.excludeMistap && r.mistap) continue;
+    const ym = r.ymd.slice(0, 7);
+    let b = byMonth.get(ym); if (!b) byMonth.set(ym, b = { cnt: new Map(), minD: r.ymd, maxD: r.ymd });
+    if (r.ymd < b.minD) b.minD = r.ymd; if (r.ymd > b.maxD) b.maxD = r.ymd;
+    if (S.settings.dedupeDay) { const k = r.code + '|' + r.ymd; if (seen.has(k)) continue; seen.add(k); }
+    b.cnt.set(r.code, (b.cnt.get(r.code) || 0) + 1);
+    if (!b.last) b.last = new Map(); if ((b.last.get(r.code) || '') < r.ymd) b.last.set(r.code, r.ymd);
+  }
+  S.cache = { src, byMonth, months: [...byMonth.keys()].sort().reverse(), stores: new Map() };
+}
+function storesFor(month) {
+  if (!S.cache) buildCache();
+  if (S.cache.stores.has(month)) return S.cache.stores.get(month);
+  const year = stdYearFor(month); const sm = stdMapFor(year);
+  const by = new Map();
+  for (const c of S.cust) {
+    if (c.channel === '其他類別') continue; // 營業所、營業處、臨時點等打卡點，不是客戶店家
+    // 在訪次標準表內＝主要通路（計訪頻）；其餘（室內外點、CVST、鋪貨商、F 級、傳統/即飲 C 級、菸酒專…）＝次要通路，只算負責家數
+    const std = sm.get(c.channel + '|' + c.type + '|' + c.level) || 0;
+    const ex = by.get(c.code);
+    if (ex) { if (ex.staff !== c.staff) ex.staff = '重複主訪'; if (std && !ex.std) { ex.std = std; ex.tier = '主要通路'; ex.channel = c.channel; ex.type = c.type; ex.level = c.level; } continue; }
+    by.set(c.code, { ...c, staff: c.staff || '無主訪', std, tier: std ? '主要通路' : '次要通路' });
+  }
+  const b = S.cache.byMonth.get(month);
+  const list = [...by.values()].map(s => { const v = b ? (b.cnt.get(s.code) || 0) : 0; const lv = b && b.last ? (b.last.get(s.code) || '') : ''; const main = s.tier === '主要通路'; return { ...s, visits: v, ok: main ? v >= s.std : null, gap: main ? Math.max(0, s.std - v) : 0, last: lv ? lv.slice(5).replace('-', '/') : '' }; });
+  const res = { year, list };
+  S.cache.stores.set(month, res); return res;
+}
+// 一組店家的月報指標：A、D 依「通路」分開計算後加總（與月報 Excel 相同）
+function agg(list) {
+  const ch = new Map();
+  let N2 = 0, B2 = 0;
+  for (const s of list) { if (s.tier !== '主要通路') { N2++; B2 += s.visits; continue; } let g = ch.get(s.channel); if (!g) ch.set(s.channel, g = { N: 0, B: 0, E: 0 }); g.N++; g.B += s.visits; if (s.ok) g.E++; }
+  let N = 0, A = 0, B = 0, D = 0, E = 0;
+  for (const [c, g] of ch) {
+    const p = S.settings.param[c] != null ? +S.settings.param[c] : 1;
+    const a = Math.ceil(Math.round(g.N * p * 1e6) / 1e6);
+    N += g.N; A += a; B += g.B; E += g.E; D += Math.max(0, a - g.E);
+  }
+  return { N, A, B, E, D, miss: N - E, C: A ? B / A : null, F: A ? 1 - D / A : null, N2, B2, T: N + N2 };
+}
+function filteredList() {
+  const { list } = storesFor(S.month); const f = S.filters;
+  return list.filter(s => (!f.branch.size || f.branch.has(s.branch)) && (!f.office.size || f.office.has(s.office)) && (!f.channel.size || f.channel.has(s.channel)) && (!f.staff.size || f.staff.has(s.staff)));
+}
+
+/* ===================== 主畫面 ===================== */
+function enterApp() {
+  $('entry').classList.add('hidden'); $('app').classList.remove('hidden');
+  document.querySelectorAll('.needdata').forEach(b => { if (!(S.viewOnly && b.classList.contains('noimp'))) b.classList.remove('hidden'); });
+  $('btn-back').classList.remove('hidden'); $('app').dataset.entered = '1'; updateBack();
+  buildCache();
+  if (!S.cache.months.includes(S.month)) S.month = S.cache.months[0] || '';
+  renderAll();
+}
+function renderAll() { renderMonthSel(); renderChips(); renderKpis(); renderTab(); }
+function renderMonthSel() {
+  const sel = $('sel-month'); const ms = S.cache.months;
+  sel.innerHTML = ms.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${m.slice(0, 4)} 年 ${+m.slice(5)} 月</option>`).join('') || '<option>（沒有拜訪資料）</option>';
+  const b = S.cache.byMonth.get(S.month);
+  $('range').textContent = b ? `資料區間 ${b.minD.slice(5).replace('-', '/')}～${b.maxD.slice(5).replace('-', '/')}（${S.cache.src === 'visit' ? '拜訪表' : '工作列表'}${S.settings.dedupeDay ? '，同店同日算 1 次' : ''}）` : '';
+  const y = S.month ? storesFor(S.month).year : '';
+  $('std-note').textContent = y && y !== S.month.slice(0, 4) ? `⚠ 沒有 ${S.month.slice(0, 4)} 年訪次標準，暫用 ${y} 年` : (y ? `訪次標準：${y} 年` : '');
+}
+function chipRow(rowId, label, values, set, cmp) {
+  const row = $(rowId);
+  row.innerHTML = `<span class="flab">${label}</span><button class="chip ${set.size ? '' : 'on'}" data-v="" type="button">全部</button>` + values.sort(cmp).map(v => `<button class="chip ${set.has(v) ? 'on' : ''}" data-v="${esc(v)}" type="button">${esc(v)}</button>`).join('');
+  row.onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return; const v = b.dataset.v;
+    pushNav(); pickChip(set, v, e);
+    if (rowId === 'fr-branch') { const ok = new Set(storesFor(S.month).list.filter(s => !S.filters.branch.size || S.filters.branch.has(s.branch)).map(s => s.office)); [...S.filters.office].forEach(o => { if (!ok.has(o)) S.filters.office.delete(o); }); }
+    pruneStaff(); S.detail.limit = 500; renderChips(); renderKpis(); renderTab();
+  };
+}
+// 點一下＝只選這一個（再點一次已單選的＝回到全部）；按住 Ctrl／⌘／Shift 點＝多選加減
+function pickChip(set, v, e) {
+  if (!v) { set.clear(); return; }
+  if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) { set.has(v) ? set.delete(v) : set.add(v); return; }
+  if (set.size === 1 && set.has(v)) set.clear(); else { set.clear(); set.add(v); }
+}
+function staffCandidates() {
+  const f = S.filters;
+  return storesFor(S.month).list.filter(s => (!f.branch.size || f.branch.has(s.branch)) && (!f.office.size || f.office.has(s.office)) && (!f.channel.size || f.channel.has(s.channel)));
+}
+function pruneStaff() { const ok = new Set(staffCandidates().map(s => s.staff)); [...S.filters.staff].forEach(x => { if (!ok.has(x)) S.filters.staff.delete(x); }); }
+function renderStaff() {
+  const row = $('fr-staff'); const set = S.filters.staff; const L = staffCandidates();
+  const byOff = new Map(); L.forEach(s => { if (!byOff.has(s.office)) byOff.set(s.office, new Set()); byOff.get(s.office).add(s.staff); });
+  const all = [...new Set(L.map(s => s.staff))].sort(CMP.staff);
+  let html = '<span class="flab">訪員</span>';
+  if (all.length <= 25) {
+    html += `<button class="chip ${set.size ? '' : 'on'}" data-v="" type="button">全部</button>` + all.map(v => `<button class="chip ${set.has(v) ? 'on' : ''}" data-v="${esc(v)}" type="button">${esc(v)}</button>`).join('');
+  } else {
+    const cur = set.size === 1 ? [...set][0] : '';
+    html += `<select class="staffsel" id="sel-staff"><option value="">全部訪員（${all.length} 位，先點營業所可改用按鈕選）</option>${[...byOff.keys()].sort(cmpOffice).map(o => `<optgroup label="${esc(o)}">${[...byOff.get(o)].sort(CMP.staff).map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</optgroup>`).join('')}</select>` + (set.size ? ' <button class="chip" data-v="" type="button">✕ 清除</button>' : '');
+  }
+  row.innerHTML = html;
+  row.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; pushNav(); pickChip(set, b.dataset.v, e); S.detail.limit = 500; renderChips(); renderKpis(); renderTab(); };
+  const sel = $('sel-staff'); if (sel) sel.onchange = () => { pushNav(); set.clear(); if (sel.value) set.add(sel.value); S.detail.limit = 500; renderChips(); renderKpis(); renderTab(); };
+}
+function renderChips() {
+  const { list } = storesFor(S.month);
+  const branches = [...new Set(list.map(s => s.branch))];
+  $('fr-branch').classList.toggle('hidden', branches.length <= 1);
+  chipRow('fr-branch', '營業處', branches, S.filters.branch, cmpBranch);
+  const offices = [...new Set(list.filter(s => !S.filters.branch.size || S.filters.branch.has(s.branch)).map(s => s.office))];
+  chipRow('fr-office', '營業所/課', offices, S.filters.office, cmpOffice);
+  chipRow('fr-channel', '通路別', [...new Set(list.map(s => s.channel))], S.filters.channel, cmpChannel);
+  renderStaff();
+}
+function renderKpis() {
+  const a = agg(filteredList());
+  const k = (l, v, h, cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h || ''}</div></div>`;
+  $('kpis').innerHTML =
+    k('訪店達成率 (F)', `<span class="pct ${pctCls(a.F)}" style="font-size:1.3rem">${fmtP(a.F)}</span>`, '＝1 − D÷A', 'main') +
+    k('目標店家總數 (A)', fmtN(a.A), paramAllOne() ? '' : `店家數 ${fmtN(a.N)}（依參數折算）`) +
+    k('拜訪總次數 (B)', fmtN(a.B)) +
+    k('平均拜訪次數 (C)', fmt2(a.C), '＝B÷A') +
+    k('已訪達成家數 (E)', `<span class="lnk" style="color:var(--ok)" data-go="達成">${fmtN(a.E)}</span>`, '點數字看已達成店家') +
+    k('未達訪次家數 (D)', `<span class="lnk" data-go="未達">${fmtN(a.D)}</span>`, paramAllOne() ? '點數字看未達店家' : '扣除參數後仍不足的家數（點數字看未達店家）') +
+    k('次要通路家數', `<span class="lnk" style="color:#1d4ed8" data-go="次要">${fmtN(a.N2)}</span>`, `不計訪頻・負責總家數 ${fmtN(a.T)}`) +
+    (paramAllOne() ? '' : k('實際未達店數', `<span class="lnk" data-go="未達">${fmtN(a.miss)}</span>`, '訪次低於標準的店（點擊看明細）'));
+  $('kpis').querySelectorAll('[data-go]').forEach(g => g.onclick = () => { pushNav(); S.detail.path = []; S.detail.st = g.dataset.go; S.detail.limit = 500; switchTab('detail'); });
+}
+/* ---------- 返回鍵：每次換畫面前記下目前狀態，按返回就還原 ---------- */
+const TAB_NAME = { pivot: '月報總表', detail: '店家明細', settings: '訪次標準與規則' };
+function viewState() {
+  const f = S.filters, d = S.detail;
+  return { tab: S.tab, month: S.month, branch: [...f.branch], office: [...f.office], channel: [...f.channel], staff: [...f.staff], dims: S.dims.slice(), collapsed: [...S.collapsed], detail: { st: d.st, q: d.q, path: d.path.slice(), sortKey: d.sortKey, sortDir: d.sortDir } };
+}
+function navLabel(v) {
+  const scope = v.staff.length ? v.staff.join('、') : v.office.length ? v.office.join('、') : '';
+  return TAB_NAME[v.tab] + (scope ? '・' + scope : '');
+}
+function pushNav() {
+  S.nav.push(viewState()); if (S.nav.length > 60) S.nav.shift();
+  try { history.pushState({ fvNav: S.nav.length }, ''); } catch (e) { }
+  updateBack();
+}
+function goBack() {
+  const v = S.nav.pop(); if (!v) { updateBack(); return; }
+  S.month = v.month; ['branch', 'office', 'channel', 'staff'].forEach(k => { S.filters[k] = new Set(v[k]); });
+  S.dims = v.dims; S.collapsed = new Set(v.collapsed); Object.assign(S.detail, v.detail, { limit: 500 });
+  $('q').value = S.detail.q || '';
+  S.tab = v.tab; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v.tab)); ['pivot', 'detail', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== v.tab));
+  renderAll(); updateBack();
+}
+function updateBack() {
+  const b = $('btn-back'); const v = S.nav[S.nav.length - 1];
+  b.disabled = !v; $('back-to').textContent = v ? navLabel(v) : '';
+}
+function paramAllOne() { return CH_ORDER.concat(Object.keys(S.settings.param)).every(c => S.settings.param[c] == null || +S.settings.param[c] === 1); }
+function switchTab(t) { S.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['pivot', 'detail', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== t)); renderTab(); }
+function renderTab() { if (S.tab === 'pivot') renderPivot(); else if (S.tab === 'detail') renderDetail(); else renderSettings(); }
+
+/* ---------- 月報總表 ---------- */
+function buildTree(list, dims, depth = 0, path = []) {
+  if (depth >= dims.length) return [];
+  const d = dims[depth]; const g = new Map();
+  for (const s of list) { const v = s[d] || '（空白）'; if (!g.has(v)) g.set(v, []); g.get(v).push(s); }
+  return [...g.keys()].sort(CMP[d] || zh).map(v => { const p = path.concat([{ dim: d, val: v }]); return { key: p.map(x => x.val).join('›'), path: p, label: v, depth, m: agg(g.get(v)), kids: buildTree(g.get(v), dims, depth + 1, p) }; });
+}
+function renderPivot() {
+  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="chip ${p.dims.join() === S.dims.join() ? 'on' : ''}" data-p="${i}" type="button">${p.name}</button>`).join(' ');
+  $('presets').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; pushNav(); S.dims = PRESETS[+b.dataset.p].dims.slice(); S.collapsed.clear(); renderPivot(); };
+  $('dimsel').innerHTML = [0, 1, 2].map(i => `<select data-i="${i}"><option value="">${i ? '（無）' : ''}</option>${Object.entries(DIMS).map(([k, n]) => `<option value="${k}" ${S.dims[i] === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`).join(' → ');
+  $('dimsel').onchange = e => { const sels = [...$('dimsel').querySelectorAll('select')].map(s => s.value).filter(Boolean); const u = [...new Set(sels)]; if (u.length) { pushNav(); S.dims = u; S.collapsed.clear(); } renderPivot(); };
+  const list = filteredList(); const tree = buildTree(list, S.dims); const tot = agg(list); const one = paramAllOne();
+  const head = `<tr><th style="text-align:left">${S.dims.map(d => DIMS[d]).join(' › ')}</th><th>目標店家總數<span class="colhint">(A)</span></th><th>拜訪總次數<span class="colhint">(B)</span></th><th>平均拜訪次數<span class="colhint">(C)</span></th><th>已訪（達成）家數<span class="colhint">(E)・點按鈕查店家</span></th><th>未達訪次家數<span class="colhint">(D)・點按鈕查店家</span></th><th>訪店達成率<span class="colhint">(F)</span></th><th>次要通路家數<span class="colhint">不計訪頻・點按鈕查店家</span></th><th>負責總家數<span class="colhint">主要＋次要</span></th>${one ? '' : '<th>店家數<span class="colhint">&nbsp;</span></th><th>實際未達店數<span class="colhint">點數字看明細</span></th>'}</tr>`;
+  const rows = [];
+  const cells = (m, key) => `<td>${fmtN(m.A)}</td><td>${fmtN(m.B)}</td><td>${fmt2(m.C)}</td><td>${m.E ? `<button class="dbtn ok" data-k="${esc(key)}" data-st="達成" type="button" title="查看已達成的店家">${fmtN(m.E)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td>${m.D ? `<button class="dbtn" data-k="${esc(key)}" data-st="未達" type="button" title="查看尚未達標的店家">${fmtN(m.D)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td><span class="pct ${pctCls(m.F)}">${fmtP(m.F)}</span></td><td>${m.N2 ? `<button class="dbtn sec" data-k="${esc(key)}" data-st="次要" type="button" title="查看次要通路店家">${fmtN(m.N2)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td><b>${fmtN(m.T)}</b></td>${one ? '' : `<td>${fmtN(m.N)}</td><td>${m.miss ? `<span class="lnk" data-k="${esc(key)}" data-st="未達">${fmtN(m.miss)}</span>` : '<span class="zero">0</span>'}</td>`}`;
+  const nodeMap = new Map();
+  const walk = nodes => nodes.forEach(n => {
+    nodeMap.set(n.key, n);
+    const open = !S.collapsed.has(n.key); const hasK = n.kids.length > 0;
+    rows.push(`<tr class="${n.depth === 0 && S.dims.length > 1 ? 'lv0' : ''}"><td class="l" style="padding-left:${0.5 + n.depth * 1.4}rem">${hasK ? `<span class="tg" data-t="${esc(n.key)}">${open ? '▾' : '▸'}</span>` : '<span class="tg"></span>'}${esc(n.label)}${n.depth === 0 && hasK ? ' 合計' : ''}</td>${cells(n.m, n.key)}</tr>`);
+    if (open) walk(n.kids);
+  });
+  walk(tree);
+  rows.push(`<tr class="tot"><td class="l">總計</td>${cells(tot, '__ALL__')}</tr>`);
+  $('pivot-wrap').innerHTML = list.length ? `<table class="t">${head}${rows.join('')}</table>` : '<p style="padding:1rem">目前篩選條件下沒有目標店家。</p>';
+  $('pivot-wrap').onclick = e => {
+    const t = e.target.closest('[data-t]'); if (t) { const k = t.dataset.t; S.collapsed.has(k) ? S.collapsed.delete(k) : S.collapsed.add(k); renderPivot(); return; }
+    const l = e.target.closest('[data-k]'); if (l) { pushNav(); const k = l.dataset.k; S.detail.path = k === '__ALL__' ? [] : nodeMap.get(k).path; S.detail.st = l.dataset.st || '未達'; S.detail.limit = 500; switchTab('detail'); }
+  };
+  $('btn-collapse').onclick = () => { tree.forEach(n => { if (n.kids.length) S.collapsed.add(n.key); }); renderPivot(); };
+  $('btn-expand').onclick = () => { S.collapsed.clear(); renderPivot(); };
+}
+
+/* ---------- 店家明細 ---------- */
+const DCOLS = [['branch', '營業處', 'l'], ['office', '營業所/課', 'l'], ['channel', '通路別', 'l'], ['type', '店家型態', 'l'], ['level', '店家等級', 'l'], ['code', '店家代碼', 'l'], ['name', '店家名稱', 'l'], ['staff', '主要訪員', 'l'], ['std', '訪次標準', ''], ['visits', '實際訪次', ''], ['gap', '還差', ''], ['last', '最近拜訪', 'c'], ['ok', '處所訪況', 'c']];
+DCOLS.splice(2, 0, ['tier', '通路組合', 'l']);
+function detailList() {
+  const d = S.detail; const q = d.q.trim().toLowerCase();
+  let L = filteredList().filter(s => d.path.every(p => (s[p.dim] || '（空白）') === p.val));
+  if (d.st === '未達') L = L.filter(s => s.ok === false); else if (d.st === '未去') L = L.filter(s => s.ok === false && s.visits === 0); else if (d.st === '達成') L = L.filter(s => s.ok === true); else if (d.st === '次要') L = L.filter(s => s.tier !== '主要通路');
+  if (q) L = L.filter(s => (s.name + ' ' + s.code + ' ' + s.staff).toLowerCase().includes(q));
+  const k = d.sortKey, dir = d.sortDir;
+  L.sort((a, b) => { const x = k === 'ok' ? okRank(a) : a[k], y = k === 'ok' ? okRank(b) : b[k]; const c = (typeof x === 'number' || typeof x === 'boolean') ? (x - y) : (CMP[k] || zh)(x, y); return c * dir || cmpOffice(a.office, b.office) || cmpChannel(a.channel, b.channel) || zh(a.name, b.name); });
+  return L;
+}
+function renderDetail() {
+  const d = S.detail;
+  document.querySelectorAll('#p-detail [data-st]').forEach(b => { b.classList.toggle('on', b.dataset.st === d.st); b.onclick = () => { if (d.st === b.dataset.st) return; pushNav(); d.st = b.dataset.st; d.limit = 500; renderDetail(); }; });
+  $('pathbar').innerHTML = d.path.length ? `<span class="pathbar">範圍：${d.path.map(p => esc(p.val)).join(' › ')} <button type="button" title="清除範圍">✕</button></span>` : '';
+  const pb = $('pathbar').querySelector('button'); if (pb) pb.onclick = () => { pushNav(); d.path = []; renderDetail(); };
+  const L = detailList();
+  const sf = S.filters.staff.size ? `　訪員：${[...S.filters.staff].join('、')}` : '';
+  $('detail-count').textContent = `共 ${L.length.toLocaleString()} 家${d.st === '未達' && !paramAllOne() ? '（未達訪次標準，含參數內可不訪的店）' : ''}${sf}`;
+  const head = '<tr>' + DCOLS.map(([k, n]) => `<th class="sort" data-s="${k}">${n}${d.sortKey === k ? (d.sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  const body = L.slice(0, d.limit).map(s => '<tr>' + DCOLS.map(([k, , c]) => {
+    if (k === 'ok') return `<td class="c"><span class="st ${s.ok === null ? 'st-sec' : s.ok ? 'st-ok' : 'st-bad'}">${s.ok === null ? '不計訪頻' : s.ok ? '達成' : '未達'}</span></td>`;
+    if (k === 'std') return `<td>${s.tier === '主要通路' ? s.std : '—'}</td>`;
+    if (k === 'tier') return `<td class="l">${s.tier === '主要通路' ? '主要' : '<span style="color:#1d4ed8;font-weight:700">次要</span>'}</td>`;
+    if (k === 'gap') return `<td>${s.gap ? `<b style="color:var(--bad)">${s.gap}</b>` : '<span class="zero">0</span>'}</td>`;
+    if (k === 'visits') return `<td><b>${s.visits}</b></td>`;
+    return `<td class="${c}">${esc(s[k])}</td>`;
+  }).join('') + '</tr>').join('');
+  $('detail-wrap').innerHTML = L.length ? `<table class="t">${head}${body}</table>${L.length > d.limit ? `<button class="btn sm more" id="btn-more" type="button">再顯示 ${Math.min(2000, L.length - d.limit).toLocaleString()} 家（剩 ${(L.length - d.limit).toLocaleString()}）</button>` : ''}` : '<p style="padding:1rem">沒有符合條件的店家。</p>';
+  const m = $('btn-more'); if (m) m.onclick = () => { d.limit += 2000; renderDetail(); };
+  $('detail-wrap').querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { const k = th.dataset.s; if (d.sortKey === k) d.sortDir *= -1; else { d.sortKey = k; d.sortDir = (k === 'gap' || k === 'visits' || k === 'std') ? -1 : 1; } renderDetail(); });
+}
+
+/* ---------- 訪次標準與規則 ---------- */
+function renderSettings() {
+  const st = S.settings; const ro = S.viewOnly ? 'disabled' : '';
+  const years = Object.keys(st.std).sort().reverse();
+  if (!S._stdYear || !st.std[S._stdYear]) S._stdYear = S.month ? stdYearFor(S.month) : years[0];
+  const y = S._stdYear; const rows = st.std[y] || [];
+  const dupKeys = new Set(); const seenK = new Set(); rows.forEach(r => { const k = r.slice(0, 3).join('|'); if (seenK.has(k)) dupKeys.add(k); seenK.add(k); });
+  const bothSrc = S.recs.visit.length && S.recs.task.length;
+  const unmatched = (() => { if (!S.month) return 0; const b = S.cache.byMonth.get(S.month); if (!b) return 0; const codes = new Set(storesFor(S.month).list.map(s => s.code)); let n = 0; for (const c of b.cnt.keys()) if (!codes.has(c)) n++; return n; })();
+  $('p-settings').innerHTML = `<div class="set-grid">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card"><h3>計算規則</h3>
+        <label><input type="checkbox" id="s-dedupe" ${st.dedupeDay ? 'checked' : ''} ${ro}> 同一家店同一天打多次卡，只算 1 次拜訪</label>
+        <label><input type="checkbox" id="s-mistap" ${st.excludeMistap ? 'checked' : ''} ${ro}> 排除只勾「操作誤按」的拜訪紀錄（只對拜訪表有效）</label>
+        ${bothSrc ? `<div style="margin-top:.4rem;font-size:.85rem;font-weight:700">拜訪次數來源：
+          <label style="display:inline-flex"><input type="radio" name="s-src" value="visit" ${srcName() === 'visit' ? 'checked' : ''} ${ro}> 拜訪表</label>
+          <label style="display:inline-flex"><input type="radio" name="s-src" value="task" ${srcName() === 'task' ? 'checked' : ''} ${ro}> 工作列表</label></div>` : `<p>拜訪次數來源：<b>${srcName() === 'visit' ? '拜訪表' : '工作列表'}</b></p>`}
+      </div>
+      <div class="card"><h3>訪頻參數（目標店家總數 A＝店家數 × 參數，無條件進位）</h3>
+        <table class="mini"><tr><th>通路別</th><th>參數</th></tr>${CH_ORDER.map(c => `<tr><td>${c}</td><td><input type="number" step="0.05" min="0" max="1" data-param="${c}" value="${st.param[c] != null ? st.param[c] : 1}" ${ro}></td></tr>`).join('')}</table>
+      </div>
+      <div class="card"><h3>判定方式（比照月報 Excel）</h3><ul>
+        <li><b>主要通路（計訪頻）</b>：客戶資料「營業中」且「客戶等級 S」，且（通路別＋店家型態＋店家等級）出現在右邊的訪次標準表。同一店家代碼只算一家，多位執行人員時主要訪員記「重複主訪」。</li>
+        <li><b>次要通路（不計訪頻）</b>：其餘營業中且客戶等級 S 的店，例如室內外點、CVST、鋪貨商、F 級、傳統／即飲 C 級、菸酒專。（通路別「其他類別」是營業所、臨時點等打卡點，不列入。）只算進「次要通路家數」和「負責總家數」，看得出訪員負責多少家，但不影響 A～F 和達成率。</li>
+        <li><b>處所訪況</b>：當月實際訪次 ≥ 訪次標準＝達成；訪次不限主訪本人，任何人到訪都算。</li>
+        <li><b>A</b>＝各通路店家數 × 參數（進位）加總；<b>B</b>＝拜訪總次數；<b>C</b>＝B÷A；<b>D</b>＝各通路 (A − E) 小於 0 以 0 計後加總；<b>E</b>＝達成家數；<b>F</b>＝1 − D÷A。</li>
+        <li>參數全部是 1 時，A＝店家數、D＝未達店數；有參數不是 1 時，月報總表會多出「店家數」「實際未達店數」兩欄（不扣參數，方便追蹤是哪幾家沒到）。</li>
+        <li>客戶資料是匯入當下的名單，套用到每個月份；月份依打卡日期切分。</li></ul>
+        ${unmatched ? `<p class="warnline">本月有 ${unmatched.toLocaleString()} 個店家代碼有拜訪紀錄、但不在客戶名單內（非系統客戶、已結束營業或非客戶等級 S），不列入計算。</p>` : ''}
+      </div>
+    </div>
+    <div class="card"><h3>訪次標準表　<select id="s-year">${years.map(x => `<option ${x === y ? 'selected' : ''}>${x}</option>`).join('')}</select> 年　<span style="font-weight:400;font-size:.8rem;color:var(--muted)">${st.stdFromFile ? '取自 ' + esc(st.stdFromFile) : '內建（115.10.30 月報表）'}</span></h3>
+      ${dupKeys.size ? `<p class="warnline">⚠ 有重複的組合（${[...dupKeys].map(k => k.replace(/\|/g, '／')).join('、')}），計算時取較高的訪次。</p>` : ''}
+      <div class="scroll"><table class="mini"><tr><th>通路別</th><th>店家型態</th><th>店家等級</th><th>訪次</th>${ro ? '' : '<th></th>'}</tr>
+      ${rows.map((r, i) => `<tr style="${dupKeys.has(r.slice(0, 3).join('|')) ? 'background:#fef3c7' : ''}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><input type="number" min="0" step="1" data-std="${i}" value="${r[3]}" ${ro}></td>${ro ? '' : `<td><button class="btn sm red" data-del="${i}" type="button">刪除</button></td>`}</tr>`).join('')}
+      ${ro ? '' : `<tr><td><input type="text" id="n-ch" list="dl-ch" placeholder="通路別"></td><td><input type="text" id="n-type" placeholder="店家型態"></td><td><input type="text" id="n-lv" placeholder="店家等級"></td><td><input type="number" id="n-n" min="1" value="1"></td><td><button class="btn sm" id="n-add" type="button">新增</button></td></tr>`}
+      </table><datalist id="dl-ch">${CH_ORDER.map(c => `<option value="${c}">`).join('')}</datalist></div>
+      ${ro ? '' : `<div class="row" style="margin-top:.6rem"><button class="btn sm" id="s-newyear" type="button">複製成新年度…</button><button class="btn sm red" id="s-reset" type="button">恢復內建標準與規則</button><span style="font-size:.8rem;color:var(--muted)">也可以把月報 Excel 拖進「📥 匯入資料」直接更新。設定會記在這台電腦的瀏覽器。</span></div>`}
+    </div></div>`;
+  if (S.viewOnly) { $('s-year').onchange = e => { S._stdYear = e.target.value; renderSettings(); }; return; }
+  const changed = () => { saveSettings(); S.cache = null; buildCache(); if (!S.cache.months.includes(S.month)) S.month = S.cache.months[0] || ''; renderMonthSel(); renderChips(); renderKpis(); renderSettings(); };
+  $('s-dedupe').onchange = e => { st.dedupeDay = e.target.checked; changed(); };
+  $('s-mistap').onchange = e => { st.excludeMistap = e.target.checked; changed(); };
+  document.querySelectorAll('[name=s-src]').forEach(r => r.onchange = e => { st.source = e.target.value; changed(); });
+  document.querySelectorAll('[data-param]').forEach(i => i.onchange = e => { const v = parseFloat(e.target.value); st.param[e.target.dataset.param] = isFinite(v) && v >= 0 ? v : 1; changed(); });
+  $('s-year').onchange = e => { S._stdYear = e.target.value; renderSettings(); };
+  document.querySelectorAll('[data-std]').forEach(i => i.onchange = e => { rows[+e.target.dataset.std][3] = Math.max(0, parseInt(e.target.value) || 0); changed(); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { rows.splice(+b.dataset.del, 1); changed(); });
+  $('n-add').onclick = () => { const c = $('n-ch').value.trim(), t = $('n-type').value.trim(), l = $('n-lv').value.trim(), n = parseInt($('n-n').value) || 1; if (!c || !t || !l) { toast('通路別、店家型態、店家等級都要填'); return; } rows.push([c, t, l, n]); changed(); };
+  $('s-newyear').onclick = () => { const ny = prompt('新年度（西元，例如 ' + (+years[0] + 1) + '）：', String(+years[0] + 1)); if (!ny || !/^\d{4}$/.test(ny)) return; if (st.std[ny] && !confirm(ny + ' 年已存在，要覆蓋嗎？')) return; st.std[ny] = JSON.parse(JSON.stringify(rows)); S._stdYear = ny; changed(); };
+  $('s-reset').onclick = () => { if (!confirm('確定恢復內建的訪次標準、參數與計算規則？')) return; S.settings = defaultSettings(); S._stdYear = null; changed(); };
+}
+
+/* ===================== 匯出 Excel ===================== */
+function exportXlsx() {
+  if (!window.XLSX) { toast('SheetJS 沒有載入，無法匯出 Excel'); return; }
+  const list = filteredList(); const tree = buildTree(list, S.dims); const tot = agg(list);
+  const scope = [S.filters.branch, S.filters.office, S.filters.channel, S.filters.staff].map(s => s.size ? [...s].join('、') : '全部');
+  const m = S.month; const title = `${m.slice(0, 4)}年${+m.slice(5)}月 訪銷人員通路訪頻達成表`;
+  const b = S.cache.byMonth.get(m);
+  const a1 = [[title], [`營業處：${scope[0]}　營業所/課：${scope[1]}　通路別：${scope[2]}　訪員：${scope[3]}　資料區間：${b ? b.minD + '～' + b.maxD : '—'}　產出：${new Date().toLocaleString('zh-TW')}`], [],
+    [...S.dims.map(d => DIMS[d]), '目標店家總數(A)', '拜訪總次數(B)', '平均拜訪次數(C)', '已訪（達成）家數(E)', '未達訪次家數(D)', '訪店達成率(F)', '次要通路家數', '負責總家數', ...(paramAllOne() ? [] : ['店家數', '實際未達店數'])]];
+  const mv = x => [x.A, x.B, x.C == null ? '' : +x.C.toFixed(2), x.E, x.D, x.F == null ? '' : +x.F.toFixed(4), x.N2, x.T, ...(paramAllOne() ? [] : [x.N, x.miss])];
+  const walk = ns => ns.forEach(n => { const lab = S.dims.map((d, i) => i < n.depth ? '' : i === n.depth ? n.label + (n.depth === 0 && n.kids.length ? ' 合計' : '') : ''); a1.push([...lab, ...mv(n.m)]); walk(n.kids); });
+  walk(tree); a1.push(['總計', ...S.dims.slice(1).map(() => ''), ...mv(tot)]);
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet(a1); ws1['!cols'] = [...S.dims.map(() => ({ wch: 14 })), ...Array(10).fill({ wch: 13 })];
+  const fc = S.dims.length + 5; for (let r = 4; r < a1.length; r++) { const c = XLSX.utils.encode_cell({ r, c: fc }); if (ws1[c] && typeof ws1[c].v === 'number') ws1[c].z = '0.0%'; }
+  XLSX.utils.book_append_sheet(wb, ws1, '訪頻達成表');
+  const sorted = list.slice().sort((a, b) => cmpBranch(a.branch, b.branch) || cmpOffice(a.office, b.office) || cmpChannel(a.channel, b.channel) || (okRank(a) - okRank(b)) || (b.gap - a.gap) || zh(a.name, b.name));
+  const a2 = [['營業處', '營業所/課', '通路組合', '通路別', '店家型態', '店家等級', '店家代碼', '店家名稱', '主要訪員', '訪次標準', '實際訪次', '還差', '最近拜訪', '處所訪況'], ...sorted.map(s => [s.branch, s.office, s.tier, s.channel, s.type, s.level, s.code, s.name, s.staff, s.tier === '主要通路' ? s.std : '', s.visits, s.gap, s.last, s.ok === null ? '不計訪頻' : s.ok ? '達成' : '未達'])];
+  const ws2 = XLSX.utils.aoa_to_sheet(a2); ws2['!cols'] = [6, 10, 9, 12, 12, 10, 14, 26, 18, 8, 8, 6, 9, 9].map(w => ({ wch: w })); ws2['!autofilter'] = { ref: 'A1:N' + a2.length };
+  XLSX.utils.book_append_sheet(wb, ws2, '店家明細');
+  const y = storesFor(m).year;
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['年份', '通路別', '店家型態名稱', '店家階級', '訪次'], ...(S.settings.std[y] || []).map(r => [y, ...r])]), '訪次標準');
+  XLSX.writeFile(wb, `訪頻達成_${m.replace('-', '')}_${scope[3] !== '全部' ? scope[3].replace(/、/g, '_') : scope[1] === '全部' ? '全部' : scope[1].replace(/、/g, '_')}.xlsx`);
+}
+
+/* ===================== 另存檢視版 ===================== */
+function openSnapDialog() {
+  const offs = [...new Set(storesFor(S.month).list.map(s => s.office))].sort(cmpOffice);
+  $('snap-offices').innerHTML = offs.map(o => `<label><input type="checkbox" value="${esc(o)}" ${!S.filters.office.size || S.filters.office.has(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('');
+  $('dlg-snap').showModal();
+}
+function snapChecked() { return [...$('snap-offices').querySelectorAll('input:checked')].map(i => i.value); }
+/* ===================== 密碼保護：線上版與檢視版的資料用密碼加密（AES-GCM），密碼不分大小寫 ===================== */
+const ACCESS_PW = 'TTL';
+const PW_NORM = v => String(v || '').trim().toUpperCase();
+const PW_LS = 'fv-pw';
+const u8ToB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToU8 = b => { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(PW_NORM(pw)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptObj(obj, pw = ACCESS_PW) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return { enc: 1, createdAt: obj.createdAt, salt: u8ToB64(salt), iv: u8ToB64(iv), data: u8ToB64(ct) };
+}
+async function decryptObj(e, pw) {
+  if (!e || !e.enc) { if (PW_NORM(pw) !== PW_NORM(ACCESS_PW)) throw new Error('密碼錯誤'); return e; }
+  const key = await deriveKey(pw, b64ToU8(e.salt));
+  let pt; try { pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToU8(e.iv) }, key, b64ToU8(e.data)); } catch (x) { throw new Error('密碼錯誤'); }
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+// 顯示密碼畫面，直到解得開為止；記得的密碼先自動試一次
+async function unlock(e) {
+  let saved = ''; try { saved = localStorage.getItem(PW_LS) || ''; } catch (x) { }
+  if (saved) { try { const o = await decryptObj(e, saved); S.pw = saved; return o; } catch (x) { } }
+  return new Promise(resolve => {
+    const ov = document.createElement('div'); ov.className = 'pwgate';
+    ov.innerHTML = `<form class="pwcard"><div class="pwicon">🔒</div><h2>業務巡店拜訪次數</h2><p>請輸入密碼才能查看</p>
+      <input type="password" id="pw-in" autocomplete="current-password" placeholder="密碼" autofocus>
+      <label class="pwrem"><input type="checkbox" id="pw-rem" checked> 在這台裝置記住密碼</label>
+      <div class="pwerr" id="pw-err"></div><button class="btn pri" type="submit">進入</button></form>`;
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('#pw-in'); setTimeout(() => inp.focus(), 50);
+    ov.querySelector('form').onsubmit = async ev => {
+      ev.preventDefault(); const pw = inp.value; const btn = ov.querySelector('button'); btn.disabled = true; ov.querySelector('#pw-err').textContent = '';
+      try {
+        const o = await decryptObj(e, pw); S.pw = pw;
+        if (ov.querySelector('#pw-rem').checked) { try { localStorage.setItem(PW_LS, pw); } catch (x) { } }
+        ov.remove(); resolve(o);
+      } catch (x) { ov.querySelector('#pw-err').textContent = '密碼不對，請再試一次'; inp.select(); btn.disabled = false; }
+    };
+  });
+}
+function lockNow() { try { localStorage.removeItem(PW_LS); } catch (x) { } location.reload(); }
+
+// 資料包：檢視版 HTML 與 GitHub 的 data.json 共用同一格式（v2：欄位壓成陣列，檔案小一半）
+const CUST_KEYS = ['code', 'name', 'type', 'channel', 'level', 'branch', 'office', 'staff'];
+function buildPayload(offices) {
+  const offSet = offices ? new Set(offices) : null;
+  const cust = S.cust.filter(c => !offSet || offSet.has(c.office));
+  const codes = new Set(cust.map(c => c.code)); const src = srcName();
+  const recs = S.recs[src].filter(r => codes.has(r.code)).map(r => r.mistap ? [r.code, r.ymd, 1] : [r.code, r.ymd]);
+  const offs = offices || [...new Set(cust.map(c => c.office))].sort(cmpOffice);
+  return { v: 2, app: APP.ver, createdAt: new Date().toISOString(), offices: offs, month: S.month, settings: { ...S.settings, source: src }, src, keys: CUST_KEYS, cust: cust.map(c => CUST_KEYS.map(k => c[k])), recs };
+}
+async function buildSnapshotHtml(offices) {
+  const json = JSON.stringify(await encryptObj(buildPayload(offices))).replace(/</g, '\\u003c');
+  return ORIGINAL_HTML.replace('<script id="fv-main">', `<script id="fv-snapshot" type="application/json">${json}<\/script>\n<script id="fv-main">`);
+}
+async function exportGithubData() {
+  const json = JSON.stringify(await encryptObj(buildPayload(null)));
+  const blob = new Blob([json], { type: 'application/json' }); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'data.json'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast(`已產生加密的 data.json（${(json.length / 1048576).toFixed(1)} MB），上傳到 GitHub 取代舊檔即可`);
+}
+function download(name, text) {
+  const blob = new Blob([text], { type: 'text/html;charset=utf-8' }); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function saveSnapshots(each) {
+  const offs = snapChecked(); if (!offs.length) { toast('請至少勾一個營業所'); return; }
+  $('dlg-snap').close(); const ym = S.month.replace('-', '');
+  if (!each) { download(`督導管理系統_訪頻檢視版_${offs.length > 3 ? offs.length + '所' : offs.join('_')}_${ym}.html`, await buildSnapshotHtml(offs)); toast('已另存檢視版（開啟要輸入密碼）'); return; }
+  for (const o of offs) { download(`督導管理系統_訪頻檢視版_${o}_${ym}.html`, await buildSnapshotHtml([o])); await new Promise(r => setTimeout(r, 400)); }
+  toast(`已另存 ${offs.length} 份檢視版（開啟要輸入密碼）`);
+}
+function applyPayload(p) {
+  S.viewOnly = true; S.snapMeta = p; $('btn-lock').classList.remove('hidden');
+  S.settings = Object.assign(defaultSettings(), p.settings);
+  S.cust = p.v >= 2 ? p.cust.map(a => { const o = {}; (p.keys || CUST_KEYS).forEach((k, i) => o[k] = a[i]); return o; }) : p.cust;
+  S.recs = { visit: [], task: [] }; S.recs[p.src] = p.recs.map(r => ({ code: r[0], ymd: r[1], mistap: !!r[2] }));
+  S.cache = null;
+}
+async function restoreSnapshot(el) {
+  const p = await unlock(JSON.parse(el.textContent));
+  applyPayload(p); S.month = p.month;
+  document.querySelectorAll('.noimp').forEach(b => b.classList.add('hidden'));
+  $('vo-badge').classList.remove('hidden');
+  $('vo-badge').textContent = `🔒 檢視版・${p.offices.length > 4 ? p.offices.length + ' 個單位' : p.offices.join('、')}・${p.createdAt.slice(0, 10)} 產出`;
+  document.title = '督導管理系統_訪頻檢視版 — ' + p.offices.join('、');
+  enterApp();
+}
+
+/* ===================== GitHub 線上版：自動讀同資料夾的 data.json，並定時檢查有沒有新資料 ===================== */
+const fmtTime = iso => { try { return new Date(iso).toLocaleString('zh-TW', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } };
+async function fetchData() {
+  const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function siteBadge(p) { $('vo-badge').classList.remove('hidden'); $('vo-badge').textContent = `🌐 線上版・資料更新 ${fmtTime(p.createdAt)}`; $('vo-badge').title = '每 5 分鐘自動檢查一次，有新資料會自動換上'; }
+async function checkUpdate() {
+  if (!S.site || document.hidden) return;
+  try {
+    const raw = await fetchData(); if (!raw || raw.createdAt === S.snapMeta.createdAt) return;
+    const p = await decryptObj(raw, S.pw);
+    const v = viewState(); applyPayload(p);
+    buildCache(); S.month = S.cache.months.includes(v.month) ? v.month : (S.cache.months[0] || '');
+    ['branch', 'office', 'channel', 'staff'].forEach(k => { S.filters[k] = new Set(v[k]); }); pruneStaff();
+    S.nav = []; updateBack(); siteBadge(p); renderAll();
+    toast(`已自動更新到最新資料（${fmtTime(p.createdAt)}）`);
+  } catch (e) { }
+}
+async function bootSite() {
+  let raw; try { raw = await fetchData(); } catch (e) { return false; }
+  try {
+    const p = await unlock(raw);
+    S.site = true; applyPayload(p);
+    document.querySelectorAll('.noimp').forEach(b => b.classList.add('hidden'));
+    siteBadge(p); document.title = '業務巡店拜訪次數 — 訪頻達成';
+    enterApp(); S.month = S.cache.months[0] || S.month; renderAll();
+    setInterval(checkUpdate, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ===================== 事件 ===================== */
+$('ver-badge').textContent = APP.ver; $('entry-ver').textContent = `${APP.ver}・更新 ${APP.time}`;
+document.querySelectorAll('.needdata').forEach(b => b.classList.add('hidden'));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => { if (S.viewOnly) return; handleFiles(await collectDropped(e.dataTransfer)); });
+document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', e => e.preventDefault());
+$('btn-pick').onclick = () => $('inp-files').click(); $('btn-pickdir').onclick = () => $('inp-dir').click();
+$('inp-files').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+$('inp-dir').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+$('btn-clear').onclick = clearAll;
+$('btn-go').onclick = enterApp;
+$('btn-import').onclick = () => { $('app').classList.add('hidden'); $('entry').classList.remove('hidden'); renderEntry(); $('btn-back').disabled = false; $('back-to').textContent = '看板'; };
+$('btn-xlsx').onclick = exportXlsx; $('btn-print').onclick = () => window.print();
+$('btn-lock').onclick = lockNow; $('btn-snap').onclick = openSnapDialog; $('btn-gh').onclick = exportGithubData;
+$('snap-all').onclick = () => $('snap-offices').querySelectorAll('input').forEach(i => i.checked = true);
+$('snap-none').onclick = () => $('snap-offices').querySelectorAll('input').forEach(i => i.checked = false);
+$('snap-cancel').onclick = () => $('dlg-snap').close();
+$('snap-one').onclick = () => saveSnapshots(false); $('snap-each').onclick = () => saveSnapshots(true);
+$('sel-month').onchange = e => { pushNav(); S.month = e.target.value; S.detail.limit = 500; pruneStaff(); renderAll(); };
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (S.tab === b.dataset.tab) return; pushNav(); switchTab(b.dataset.tab); });
+$('btn-back').onclick = () => {
+  if (!$('entry').classList.contains('hidden') && $('app').dataset.entered) { $('entry').classList.add('hidden'); $('app').classList.remove('hidden'); updateBack(); return; }
+  if (history.state && history.state.fvNav) history.back(); else goBack(); };
+window.addEventListener('popstate', () => goBack());
+document.addEventListener('keydown', e => { if (e.altKey && e.key === 'ArrowLeft' && S.nav.length) { e.preventDefault(); $('btn-back').click(); } });
+$('q').oninput = e => { S.detail.q = e.target.value; S.detail.limit = 500; renderDetail(); };
+window.__FV = { S, ingestWorkbook, renderEntry, enterApp, storesFor, agg, filteredList, buildSnapshotHtml, buildPayload, checkUpdate, encryptObj };
+
+(function boot() {
+  const snap = document.getElementById('fv-snapshot');
+  if (snap) { restoreSnapshot(snap).catch(e => { $('entry').innerHTML = '<p style="color:var(--bad);font-weight:800;padding:2rem">檢視版資料讀取失敗：' + esc(e.message) + '</p>'; }); return; }
+  renderEntry();
+  if (/^https?:$/.test(location.protocol)) { log('讀取線上資料中…'); bootSite().then(ok => { if (!ok) log('這個網址還沒有 data.json，可以先在這裡拖入檔案查看；要讓大家都看得到，請把「🌐 產生 GitHub 資料檔」做出的 data.json 上傳到網站。'); else log(''); }); }
+})();
+</script>
+</body>
+</html>
