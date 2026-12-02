@@ -159,7 +159,15 @@ dialog h3{margin-bottom:.6rem}
   body{background:#fff}.panel{border:none;padding:0}
   @page{size:A4 landscape;margin:10mm}
 }
+/* 線上版開啟時：先顯示載入圖示，不顯示「拖入檔案」畫面 */
+.siteloader{display:none;flex-direction:column;align-items:center;gap:1rem;padding:4rem 1rem;color:var(--muted);font-weight:700}
+.siteloader .spin{width:48px;height:48px;border:5px solid #dbeafe;border-top-color:var(--accent);border-radius:50%;animation:fvspin .8s linear infinite}
+@keyframes fvspin{to{transform:rotate(360deg)}}
+html.booting #entry>*{display:none!important}
+html.booting #entry>.siteloader{display:flex!important}
+html.booting #btn-import{display:none!important}
 </style>
+<script>if(/^https?:$/.test(location.protocol)&&!document.getElementById('fv-snapshot'))document.documentElement.classList.add('booting');</script>
 </head>
 <body>
 <header class="hdr">
@@ -177,6 +185,7 @@ dialog h3{margin-bottom:.6rem}
 </header>
 
 <section id="entry">
+  <div class="siteloader" id="siteloader"><div class="spin"></div><div>資料載入中…</div></div>
   <div class="badge-big"><div class="t">訪頻達成</div><div class="s" id="entry-ver"></div></div>
   <div class="drop" id="drop">
     <div class="big">把 Excel／CSV 檔（或整個資料夾）拖到這裡</div>
@@ -937,9 +946,9 @@ window.__FV = { S, ingestWorkbook, renderEntry, enterApp, storesFor, agg, filter
 
 (function boot() {
   const snap = document.getElementById('fv-snapshot');
-  if (snap) { restoreSnapshot(snap).catch(e => { $('entry').innerHTML = '<p style="color:var(--bad);font-weight:800;padding:2rem">檢視版資料讀取失敗：' + esc(e.message) + '</p>'; }); return; }
+  if (snap) { document.documentElement.classList.remove('booting'); restoreSnapshot(snap).catch(e => { $('entry').innerHTML = '<p style="color:var(--bad);font-weight:800;padding:2rem">檢視版資料讀取失敗：' + esc(e.message) + '</p>'; }); return; }
   renderEntry();
-  if (/^https?:$/.test(location.protocol)) { log('讀取線上資料中…'); bootSite().then(ok => { if (!ok) log('這個網址還沒有 data.json，可以先在這裡拖入檔案查看；要讓大家都看得到，請把「🌐 產生 GitHub 資料檔」做出的 data.json 上傳到網站。'); else log(''); }); }
+  if (/^https?:$/.test(location.protocol)) { log('讀取線上資料中…'); bootSite().then(ok => { document.documentElement.classList.remove('booting'); if (!ok) log('這個網址還沒有 data.json，可以先在這裡拖入檔案查看；要讓大家都看得到，請把「🌐 產生 GitHub 資料檔」做出的 data.json 上傳到網站。'); else log(''); }); }
 })();
 </script>
 </body>
