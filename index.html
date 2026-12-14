@@ -1075,7 +1075,7 @@ function mvCard(name, m, color, attrs) {
 function mvGroup(list, key) { const g = new Map(); for (const s of list) { const v = s[key] || '（空白）'; if (!g.has(v)) g.set(v, []); g.get(v).push(s); } return g; }
 function mvSel(id, label, all, values, set) {
   const cur = set.size === 1 ? [...set][0] : '';
-  return `<select id="${id}" aria-label="${label}"><option value="">${all}</option>${set.size > 1 ? `<option value="__multi" selected>${label}：已選 ${set.size} 個</option>` : ''}${values.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  return `<select id="${id}" aria-label="${label}"><option value="">${all}</option>${set.size > 1 ? `<option value="__multi" selected>${label}：已選 ${set.size} 個</option>` : ''}${values.filter(v => v !== '').map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
 }
 // 由手機版觸發的換畫面（記下返回點，手機的返回鍵可以回上一步）
 function mvGo(fn) { pushNav(); fn(); S.detail.limit = 500; S.mvLim = {}; S.mvStaffLim = 120; pruneStaff(); renderAll(); const p = $('mv-tabs'); if (p && window.scrollY > p.offsetTop) window.scrollTo(0, Math.max(0, $('mv-bar').offsetTop + $('mv-bar').offsetHeight - 40)); }
