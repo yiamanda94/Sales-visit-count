@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-view="d">
 <!--
   督導管理系統 — 訪頻達成（由 v509 執行追蹤儀表板瘦身而來，只保留「訪頻」）
   ・輸入：客戶資料（必要）＋拜訪表（位置報表）或工作列表（擇一，兩者都給時預設用拜訪表）；
@@ -11,11 +11,14 @@
     目標店家總數 A＝Σ各通路 ROUNDUP(店家數 × 訪頻參數)（預設全部 1；v1.3 起 CVS 由 0.7 改為 1）；B＝拜訪總次數；C＝B÷A；
     D＝Σ各通路 MAX(0, A通路 − E通路)；E＝達成家數；F＝1 − D÷A。
   ・畫面文字不用灰色系；日期與月份一律新到舊。
+  ・v1.9：改用「藍黃」統一風格、左右滿版、返回鈕常駐；電腦版 index.html／手機版 m.html 分成兩個網址（m.html 由 產生程式/make_mobile.py 從 index.html 產生，不要手改）。
   ・v1.8：新增手機版檢視（寬度 ≤ 720px 自動使用，風格比照 supervisor-check 手機版；電腦上按「📱 手機版」也可切換）。
 -->
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0058a3">
+<meta name="robots" content="noindex, nofollow">
 <title>督導管理系統 — 訪頻達成</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
@@ -268,12 +271,102 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
 #mv-top{position:fixed;right:16px;bottom:18px;z-index:30;border:0;border-radius:14px;width:46px;height:46px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:20px;box-shadow:var(--shadow);display:none}
 @media (min-width:721px){#mview .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}#mview .dash{grid-template-columns:repeat(4,1fr)}#mview .bar1{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 @media print{#mview .mtabs,#mv-top,#mview .theme,#mview .bar1{display:none}}
+
+/* ===================== v1.9 藍黃統一風格（基準：全聯A級點每週巡補回報） ===================== */
+:root{--blue:#0058a3;--blue2:#004f93;--yel:#ffdb00;--ink:#111;--mu:#484848;--mu2:#767676;--gray:#f5f5f5;--line:#dfdfdf;
+  --bg:#fff;--text:#111;--muted:#484848;--accent:#0058a3;--accent2:#004f93;--grad:#0058a3;--shadow:0 10px 24px -12px rgba(0,0,0,.35)}
+body{font:15px/1.55 "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:#fff}
+.top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.hdr{position:static;background:#fff;color:var(--ink);border-bottom:0;padding:12px 28px 4px;flex-wrap:wrap;gap:10px 14px}
+.hdr h1{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.hdr .ver{background:var(--yel);color:var(--ink);font-weight:800;font-size:.72rem;padding:3px 10px}
+.hdr .vo{background:#e8eef6;color:var(--blue);font-weight:800;font-size:.72rem;padding:3px 10px}
+.hbtn{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:64px;padding:7px 16px;font-weight:700;font-size:.85rem}
+.hbtn:hover{background:#fff;border-color:var(--ink)}
+#btn-mobile{background:var(--yel);border:2px solid var(--ink);font-weight:800}
+.bar2{display:flex;align-items:center;gap:10px;padding:6px 28px 10px}
+.backbtn{background:var(--blue);color:#fff;border:0;border-radius:64px;padding:7px 16px;font-weight:700;font-size:.85rem}
+.backbtn:hover{background:var(--blue2)}
+.backbtn:disabled{background:#cfd8e3;color:#fff;cursor:default}
+.backbtn .bt{color:#dbe8f5;font-weight:600;font-size:.75rem;margin-left:.3rem}
+.backbtn:disabled .bt{color:#fff}
+#entry{max-width:none;margin:0;padding:22px 32px 60px}
+#app{padding:18px 32px 60px}
+.badge-big .t{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.drop{border:2px dashed var(--blue);border-radius:16px;background:var(--gray)}
+.drop.over{background:#e8eef6}
+.btn{border:1px solid var(--line);color:var(--ink);border-radius:64px;padding:7px 16px;font-weight:700;background:#fff}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.red{color:var(--bad);border-color:#f5b5b8}
+.filelist,.fbar,.panel,.kpi,.card,.tbl-wrap,.scroll{border-radius:16px}
+.filelist th,.mini th{background:#fff;color:var(--mu);border-bottom:2px solid var(--ink)}
+.fbar{background:var(--gray);border:0;box-shadow:none;padding:14px 18px}
+.flab,.tools .lbl{color:var(--mu)}
+.chip{border:1px solid var(--line);color:var(--ink);padding:5px 14px;font-weight:700}
+.chip:hover{background:#fff;border-color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:10px;padding:5px 10px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px 0}
+.kpi{background:var(--gray);border:0;box-shadow:none;padding:16px 18px}
+.kpi .l{color:var(--mu);font-size:.82rem}.kpi .v{font-size:2.1rem;font-weight:800;letter-spacing:-.02em}.kpi .h{color:var(--mu)}
+.kpi.main{background:var(--blue);border:0}.kpi.main .l,.kpi.main .h{color:#dbe8f5}.kpi.main .v{color:#fff}
+.tabs{border:0;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);border-radius:64px;padding:7px 18px;margin:0;color:var(--ink);background:#fff;font-weight:700}
+.tab:hover{border-color:var(--ink)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.panel{border:0;padding:8px 0 0;background:transparent}
+.tbl-wrap{border:1px solid var(--line);max-height:calc(100vh - 300px)}
+table.t th{background:#fff;color:var(--mu);border-bottom:2px solid var(--ink);padding:10px 14px}
+table.t th.sort:hover{background:#f7f9fc}
+table.t td{padding:9px 14px}
+table.t tr:hover td{background:#f7f9fc}
+table.t tr.lv0 td{background:var(--gray)}table.t tr.lv0:hover td{background:#eceff3}
+table.t tr.tot td{background:var(--blue);color:#fff}
+.colhint{color:var(--mu2)}
+.pct{border-radius:64px;padding:2px 10px}
+.st,.kind{padding:2px 10px}
+.pathbar{background:var(--yel);border:0;color:var(--ink)}.pathbar button{background:var(--ink);color:#fff}
+.zero{color:#bbb}
+.pwgate{background:var(--blue)}
+.pwcard{border-radius:16px}
+.card h3{color:var(--ink);font-weight:800}
+.toast{background:var(--ink)}
+.dbtn.sec{border-color:var(--blue);background:#e8eef6;color:var(--blue)}.dbtn.sec:hover{background:var(--blue);color:#fff}
+@media (max-width:900px){.hdr,.bar2{padding-left:14px;padding-right:14px}#app,#entry{padding-left:14px;padding-right:14px}}
+/* 手機版：藍黃、底部固定分頁列 */
+#mview,#mview[data-theme="light"],#mview[data-theme="dark"]{--accent:#0058a3;--a1:#0058a3;--a2:#004f93;--a3:#0058a3}
+#mview[data-theme="light"]{--bg:#fff;--bg2:#f5f5f5;--card:#f5f5f5;--ink:#111;--sub:#484848;--line:#dfdfdf;--shadow:none}
+#mview .mhead{background:var(--blue);padding:14px 14px 60px}
+#mview .mhead::before,#mview .mhead::after{display:none}
+#mview .mhead h1{font-size:1.4rem;font-weight:800;letter-spacing:-.01em}
+#mview .meta span{background:rgba(255,255,255,.18)}
+#mview .theme{background:rgba(255,255,255,.18);min-height:40px}
+#mview .theme.mvback{background:#fff;color:var(--blue);font-weight:800}
+#mview .theme.mvback:disabled{background:rgba(255,255,255,.35);color:#fff}
+#mview .wrap{max-width:none;padding:0 14px 10px}
+#mview .bar1{border-radius:16px}
+#mview select,#mview input[type=search],#mview .btn{min-height:44px;border-radius:12px}
+#mview .btn.on{background:var(--ink);border-color:var(--ink)}
+body.mobile{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+#mview .mtabs{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;z-index:60;border-radius:0;border:0;border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom,0px);gap:0;background:#fff;box-shadow:none}
+#mview .mtab{flex:1 1 0;flex-direction:column;gap:2px;min-height:58px;border-radius:0;padding:8px 2px;font-size:.78rem;font-weight:700;color:var(--ink)}
+#mview .mtab::before{width:8px;height:8px}
+#mview .mtab.on{background:#fff;color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+#mview details.sec,#mview .mk,#mview .ring,#mview details.office{border:0;background:var(--gray);box-shadow:none}
+#mview .mk,#mview .ring{background:#fff;border:1px solid var(--line)}
+#mview details.sec::before{width:4px}
+body.mobile .top{display:none!important}
+#mview,#mview[data-theme="light"],#mview[data-theme="dark"]{--violet:#0058a3;--blue:#0058a3}
+#mview .mtab .n{background:#fff;border:1px solid var(--line)}
+#mview #mv-top{bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--blue);border-radius:50%}
+@media (min-width:721px){#mview .mtabs{max-width:none}}
 </style>
-<script>if(/^https?:$/.test(location.protocol)&&!document.getElementById('fv-snapshot'))document.documentElement.classList.add('booting');</script>
+<script>if(/^https?:$/.test(location.protocol)&&document.documentElement.dataset.view==='d'&&window.matchMedia&&matchMedia('(max-width: 720px)').matches&&!sessionStorage.getItem('fv-stay-d')){location.replace('m.html'+location.hash);}
+if(/^https?:$/.test(location.protocol)&&!document.getElementById('fv-snapshot'))document.documentElement.classList.add('booting');</script>
 </head>
 <body>
-<header class="hdr">
-  <button class="backbtn hidden" id="btn-back" type="button" disabled title="回到上一個畫面（也可以用滑鼠側鍵或 Alt＋←）">← 返回<span class="bt" id="back-to"></span></button>
+<div class="top"><header class="hdr">
   <h1>📈 督導管理系統 — 訪頻達成</h1>
   <span class="ver" id="ver-badge"></span>
   <span class="vo hidden" id="vo-badge">🔒 檢視版</span>
@@ -286,6 +379,7 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
   <button class="hbtn needdata" id="btn-mobile" type="button" title="改用手機版畫面（手機上會自動使用）">📱 手機版</button>
   <button class="hbtn hidden" id="btn-lock" type="button" title="清除這台裝置記住的密碼">🔐 登出</button>
 </header>
+<div class="bar2"><button class="backbtn" id="btn-back" type="button" disabled title="回到上一個畫面（也可以用滑鼠側鍵或 Alt＋←）">← 返回<span class="bt" id="back-to"></span></button></div></div>
 
 <section id="entry">
   <div class="siteloader" id="siteloader"><div class="spin"></div><div>資料載入中…</div></div>
@@ -358,7 +452,7 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
     <div><div class="hello" id="mv-hello"></div><h1>業務巡店拜訪次數</h1>
       <div class="lead">各營業所、通路、訪員的訪店達成情形，一頁看完。點卡片即可查看未達店家。</div>
       <div class="meta" id="mv-meta"></div></div>
-    <div class="hbtns"><button class="theme" id="mv-theme" type="button" title="切換深色/淺色">🌙 深色</button><button class="theme" id="mv-desk" type="button" title="改用電腦版畫面">🖥️ 電腦版</button></div>
+    <div class="hbtns"><button class="theme mvback" id="mv-back" type="button" disabled>← 返回</button><button class="theme" id="mv-theme" type="button" title="切換深色/淺色">🌙 深色</button><button class="theme" id="mv-desk" type="button" title="改用電腦版畫面">🖥️ 電腦版</button></div>
   </div></div>
   <div class="wrap">
     <div class="bar1" id="mv-bar"></div>
@@ -384,7 +478,7 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
 <script id="fv-main">
 'use strict';
 const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-const APP = { ver: '訪頻版 v1.8', time: '2026-12-04' };
+const APP = { ver: '訪頻版 v1.9', time: '2026-12-18' };
 
 /* ===================== 預設值（來自 115.10.30 月報 Excel） ===================== */
 const DEFAULT_STD = {"2026":[["CVS通路","OK","CVS",1],["CVS通路","全家","CVS",1],["CVS通路","統一","CVS",1],["CVS通路","萊爾富","CVS",1],["即飲通路","即飲通路","A",2],["連鎖超市通路","全聯社","連鎖超市A",4],["連鎖超市通路","全聯社","連鎖超市B",2],["連鎖超市通路","美廉社","連鎖超市B",1],["連鎖超市通路","美廉社","連鎖超市C",1],["連鎖超市通路","家樂福超市","連鎖超市A",1],["連鎖超市通路","家樂福超市","連鎖超市C",1],["量販通路","大全聯","量販A",4],["量販通路","大全聯","量販B",3],["量販通路","大潤發","量販A",4],["量販通路","大潤發","量販B",3],["量販通路","家樂福量販店","量販A",4],["量販通路","家樂福量販店","量販B",3],["量販通路","家樂福量販店","量販C",2],["量販通路","愛買","量販A",4],["量販通路","愛買","量販B",3],["量販通路","愛買","量販C",2],["傳統通路","814","系統店A",2],["傳統通路","大九九","系統店B",1],["傳統通路","大港","系統店A",2],["傳統通路","大買家","系統店A",2],["傳統通路","小北百貨","系統店A",2],["傳統通路","小北百貨","系統店B",2],["傳統通路","北海道","系統店A",2],["傳統通路","自由聯盟","系統店A",2],["傳統通路","自由聯盟","系統店B",1],["傳統通路","利來福","系統店A",2],["傳統通路","利來福","系統店B",1],["傳統通路","統冠","系統店A",2],["傳統通路","喜互惠","系統店A",2],["傳統通路","喜美超市","系統店A",2],["傳統通路","傳統通路","A",2],["傳統通路","傳統通路","B",1],["傳統通路","傳統通路","五大A",8],["傳統通路","傳統通路","五大B",4],["傳統通路","傳統通路","五大C",2],["傳統通路","楓康超市","系統店B",1],["傳統通路","輕鬆購","系統店A",2]],"2025":[["CVS通路","OK","CVS",1],["CVS通路","全家","CVS",1],["CVS通路","統一","CVS",1],["CVS通路","萊爾富","CVS",1],["即飲通路","即飲通路","A",2],["連鎖超市通路","全聯社","連鎖超市A",4],["連鎖超市通路","全聯社","連鎖超市B",2],["連鎖超市通路","美廉社","連鎖超市B",1],["連鎖超市通路","美廉社","連鎖超市C",1],["連鎖超市通路","家樂福超市","連鎖超市A",1],["連鎖超市通路","家樂福超市","連鎖超市C",1],["量販通路","大潤發","量販A",4],["量販通路","大潤發","量販B",3],["量販通路","家樂福量販店","量販A",4],["量販通路","家樂福量販店","量販B",3],["量販通路","家樂福量販店","量販C",2],["量販通路","愛買","量販A",4],["量販通路","愛買","量販B",3],["量販通路","愛買","量販C",2],["傳統通路","814","系統店A",2],["傳統通路","大九九","系統店B",1],["傳統通路","大港","系統店A",2],["傳統通路","大買家","系統店A",2],["傳統通路","小北百貨","系統店A",2],["傳統通路","小北百貨","系統店B",1],["傳統通路","北海道","系統店A",2],["傳統通路","自由聯盟","系統店A",2],["傳統通路","自由聯盟","系統店B",1],["傳統通路","利來福","系統店A",2],["傳統通路","利來福","系統店B",1],["傳統通路","統冠","系統店A",2],["傳統通路","喜互惠","系統店A",2],["傳統通路","喜美超市","系統店A",2],["傳統通路","傳統通路","A",2],["傳統通路","傳統通路","B",1],["傳統通路","楓康超市","系統店B",1],["傳統通路","輕鬆購","系統店A",2]]};
@@ -746,7 +840,7 @@ function goBack() {
 }
 function updateBack() {
   const b = $('btn-back'); const v = S.nav[S.nav.length - 1];
-  b.disabled = !v; $('back-to').textContent = v ? navLabel(v) : '';
+  b.disabled = !v; $('back-to').textContent = v ? navLabel(v) : ''; const mb = $('mv-back'); if (mb) mb.disabled = !v;
 }
 function paramAllOne() { return CH_ORDER.concat(Object.keys(S.settings.param)).every(c => S.settings.param[c] == null || +S.settings.param[c] === 1); }
 function switchTab(t) { S.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['pivot', 'detail', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== t)); renderTab(); }
@@ -1047,7 +1141,8 @@ const MV_TONE_C = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)', neu
 const MV_TONE_T = { ok: '已達成', warn: '接近', bad: '未達', neu: '—' };
 const mvTone = f => f == null ? 'neu' : f >= 0.99999 ? 'ok' : f >= 0.95 ? 'warn' : 'bad';
 S.mtab = 'sum'; S.mvOffSort = 'name'; S.mvLim = {}; S.mvStaffLim = 120;
-function mvWanted() { const p = lsGet(MV_LS); if (p === 'm') return true; if (p === 'd') return false; return !!(MQ && MQ.matches); }
+const FORCE = /^https?:$/.test(location.protocol) ? (document.documentElement.dataset.view || '') : '';
+function mvWanted() { if (FORCE === 'm') return true; if (FORCE === 'd') return false; const p = lsGet(MV_LS); if (p === 'm') return true; if (p === 'd') return false; return !!(MQ && MQ.matches); }
 function mvOn() { return !!$('app').dataset.entered && !!S.cache && mvWanted(); }
 function mvApply() {
   const on = mvOn();
@@ -1082,7 +1177,7 @@ function mvGo(fn) { pushNav(); fn(); S.detail.limit = 500; S.mvLim = {}; S.mvSta
 function mvDrill(field, val, st) { mvGo(() => { S.filters[field] = new Set([val]); if (field === 'branch') S.filters.office.clear(); S.detail.path = []; S.detail.st = st || '未達'; S.detail.q = ''; S.mtab = 'store'; }); }
 
 function renderMobile() {
-  const theme = lsGet(MV_THEME) === 'light' ? 'light' : 'dark';
+  const theme = lsGet(MV_THEME) === 'dark' ? 'dark' : 'light';
   $('mview').dataset.theme = theme; document.body.classList.toggle('mlight', theme === 'light');
   $('mv-theme').textContent = theme === 'light' ? '☀️ 淺色' : '🌙 深色';
   const b = S.cache.byMonth.get(S.month); const year = S.month ? storesFor(S.month).year : '';
@@ -1207,8 +1302,9 @@ function mvFoot() {
   const l = $('mv-f-lock'); if (l) l.onclick = lockNow;
 }
 $('mv-theme').onclick = () => { lsSet(MV_THEME, lsGet(MV_THEME) === 'light' ? '' : 'light'); renderMobile(); };
-$('mv-desk').onclick = () => mvSet('d');
-$('btn-mobile').onclick = () => mvSet('m');
+$('mv-desk').onclick = () => { if (FORCE) { try { sessionStorage.setItem('fv-stay-d', '1'); } catch (e) { } location.href = 'index.html' + location.hash; } else mvSet('d'); };
+$('btn-mobile').onclick = () => { if (FORCE) { try { sessionStorage.removeItem('fv-stay-d'); } catch (e) { } location.href = 'm.html' + location.hash; } else mvSet('m'); };
+$('mv-back').onclick = () => $('btn-back').click();
 $('mv-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 window.addEventListener('scroll', () => { $('mv-top').style.display = (document.body.classList.contains('mobile') && window.scrollY > 600) ? 'block' : 'none'; }, { passive: true });
 if (MQ) { const h = () => { if (!lsGet(MV_LS)) mvApply(); }; if (MQ.addEventListener) MQ.addEventListener('change', h); else if (MQ.addListener) MQ.addListener(h); }
