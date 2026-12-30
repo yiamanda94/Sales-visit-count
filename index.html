@@ -41,6 +41,16 @@ button{font:inherit;cursor:pointer}
 .hdr .ver{font-size:.78rem;font-weight:800;padding:.12rem .6rem;border-radius:64px;background:var(--yel);color:#111}
 .hdr .vo{font-size:.78rem;font-weight:800;padding:.12rem .6rem;border-radius:64px;background:#e6eef7;color:var(--accent)}
 .hdr .sp{flex:1}
+.hacts{display:inline-flex;gap:.3rem}
+.hbtn.ic{padding:.28rem .55rem;font-size:.95rem;line-height:1.2}
+.hrow2{padding:.3rem 0 .4rem!important}
+.backbtn{padding:.25rem .85rem!important;font-size:.82rem!important}
+.afil{display:inline-flex;gap:.3rem;flex-wrap:wrap;align-items:center;margin-left:.4rem}
+.fchip{display:inline-flex;gap:.25rem;align-items:center;background:#e6eef7;color:var(--accent);border-radius:64px;padding:.08rem .25rem .08rem .65rem;font-size:.78rem;font-weight:700}
+.fchip button{border:0;background:var(--accent);color:#fff;border-radius:50%;width:1.15rem;height:1.15rem;line-height:1.15rem;padding:0;font-size:.7rem;font-weight:900}
+.fchip button:hover{background:var(--bad)}
+.freset{border:1px solid var(--bad);background:#fff;color:var(--bad);border-radius:64px;padding:.08rem .7rem;font-size:.78rem;font-weight:800}
+.freset:hover{background:var(--bad);color:#fff}
 .backbtn{background:var(--accent);color:#fff;border:none;border-radius:64px;padding:.38rem 1rem;font-size:.88rem;font-weight:800}
 .backbtn:hover{background:var(--accent2)}
 .backbtn:disabled{background:#9dbad6;cursor:default}
@@ -90,12 +100,16 @@ button{font:inherit;cursor:pointer}
 .chip.on{background:#111;border-color:#111;color:#fff}
 select,input[type=text],input[type=number]{font:inherit;border:1px solid var(--line);border-radius:64px;padding:.25rem .7rem;background:#fff;color:var(--text)}
 .range{font-size:.8rem;color:var(--muted);font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin:1rem 0}
-@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem;margin:.8rem 0}
 .kpi{background:var(--bg);border-radius:16px;padding:.8rem 1rem;transition:transform .15s,box-shadow .15s}
-.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi.clk{cursor:pointer;border:1px solid transparent}
+.kpi.clk:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--accent);background:#fff}
+.kpi.clk .l::after{content:" ↗";color:var(--accent);font-weight:800}
+.kpi.on{border:2px solid var(--accent);background:#fff}
+.kpi .v .sub2{font-size:1rem;color:var(--muted);font-weight:700}
+.kpi .v .sep{font-size:1.3rem;color:var(--line);margin:0 .3rem}
 .kpi .l{font-size:.8rem;font-weight:700;color:var(--muted)}
-.kpi .v{font-size:2.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:.15rem}
+.kpi .v{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:.15rem}
 .kpi .h{font-size:.75rem;color:var(--muted);margin-top:.15rem}
 .kpi.main{background:#e6eef7;box-shadow:inset 0 4px 0 var(--accent)}
 .kpi.yel{background:#fff8cc;box-shadow:inset 0 4px 0 var(--yel)}
@@ -180,6 +194,66 @@ dialog h3{margin-bottom:.6rem}
   body{background:#fff}.panel{border:none;padding:0}
   @page{size:A4 landscape;margin:10mm}
 }
+/* ===== #012 每日訪店明細（月總覽格子，風格比照全聯巡補回報） ===== */
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;align-items:center;font-size:.82rem;color:var(--muted);margin:.1rem 0 .6rem}
+.legend span{display:inline-flex;gap:.3rem;align-items:center}
+.vt{display:inline-block;min-width:1.15rem;height:1.15rem;line-height:1.15rem;border-radius:4px;font-size:.7rem;font-weight:800;text-align:center;padding:0 .12rem}
+.vt-0{background:#e0e0e0;color:#333}
+.vc .bs{flex-wrap:wrap;max-width:62px}
+#mview .legend{display:flex;flex-wrap:wrap;gap:4px 10px}#mview .legend span{display:inline-flex;gap:3px;align-items:center}
+table.dg{font-size:.8rem}
+table.dg th{padding:.3rem .25rem;line-height:1.2}
+table.dg th small{display:block;font-weight:500;font-size:.68rem;opacity:.85}
+table.dg th.dh{min-width:34px;cursor:pointer}
+table.dg .sk{position:sticky;z-index:1;background:#fff}
+table.dg th.sk{z-index:4;background:var(--accent)}
+table.dg .sk1{left:0;min-width:180px;max-width:180px;width:180px;white-space:normal}
+table.dg .sk2{left:180px;min-width:58px;width:58px}
+table.dg .sk3{left:238px;min-width:86px;width:86px}
+table.dg .sk4{left:324px;min-width:66px;width:66px}
+table.dg .sk5{left:390px;min-width:64px;width:64px;box-shadow:3px 0 4px -2px rgba(0,0,0,.18)}
+table.dg tr:hover td.sk{background:#f0f5fa}
+table.dg td.dc:empty{min-width:34px}
+.vc+.vc{border-top:1px dashed #b5b5b5;padding-top:2px;margin-top:2px}
+.lgbtn{border:1px solid var(--line);background:#fff;border-radius:64px;padding:.12rem .7rem;font-size:.8rem;font-weight:700}
+.lgbtn:hover{border-color:#111}
+#dg-legbox{margin:.1rem 0 .5rem}
+table.dg th.dh:hover{background:var(--accent2)}
+table.dg th.we{background:#47698f}
+table.dg th.td{box-shadow:inset 0 -4px 0 var(--yel)}
+table.dg td{padding:.25rem .35rem;vertical-align:middle}
+table.dg td.dc{text-align:center;vertical-align:top;padding:.2rem .15rem;border-left:1px solid #efefef;cursor:pointer}
+table.dg td.we{background:#ebebeb}
+table.dg td.fu{background:#fafafa}
+table.dg tr:hover td.we{background:#dfe7f0}
+.vc{display:flex;flex-direction:column;align-items:center;gap:1px;margin:1px 0}
+.vc .bs{display:flex;gap:1px;justify-content:center}
+.vc i{font-style:normal;font-size:.66rem;color:var(--muted);line-height:1.1;white-space:nowrap}
+.slink{color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-size:inherit;text-align:left}
+.mcnt{display:inline-block;min-width:3.2rem;border-radius:64px;padding:.02rem .45rem;font-weight:800;font-size:.76rem;text-align:center}
+.mcnt.ok{background:var(--ok-bg);color:var(--ok)}.mcnt.bad{background:var(--bad-bg);color:var(--bad)}.mcnt.sec{background:#e6eef7;color:var(--accent)}.mcnt.no{background:#f0f0f0;color:var(--muted)}
+.dayic{border:0;background:#e6eef7;border-radius:64px;padding:0 .35rem;font-size:.72rem;cursor:pointer;margin-left:.25rem;vertical-align:1px}
+.dayic:hover{background:var(--yel)}
+tr.tot .dayic{background:rgba(255,255,255,.2)}
+.tierb{display:inline-block;border-radius:64px;padding:0 .4rem;font-size:.68rem;font-weight:800;background:#e6eef7;color:var(--accent);margin-left:.3rem;vertical-align:1px}
+dialog.big{max-width:760px}
+dialog .dhead{display:flex;gap:.6rem;align-items:flex-start;justify-content:space-between;margin-bottom:.5rem}
+dialog .dhead h3{margin:0;font-size:1.1rem}
+dialog .dsub{font-size:.82rem;color:var(--muted);margin-bottom:.6rem;line-height:1.6}
+dialog .dclose{border:1px solid var(--line);background:#fff;border-radius:64px;padding:.25rem .8rem;font-weight:800}
+dialog .dbody{max-height:65vh;overflow:auto}
+dialog table.mini td{vertical-align:top}
+dialog .grp{background:var(--bg);border-radius:12px;padding:.5rem .7rem;margin-bottom:.5rem}
+dialog .grp h4{font-size:.9rem;margin-bottom:.25rem;display:flex;gap:.4rem;align-items:center}
+dialog .grp ul{list-style:none;font-size:.84rem;line-height:1.75}
+#mview .dchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px}
+#mview .dchips::-webkit-scrollbar{display:none}
+#mview .dchip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;min-height:54px;min-width:54px;padding:4px 8px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+#mview .dchip small{font-size:11px;font-weight:600;color:var(--sub)}
+#mview .dchip.we{background:var(--bg2)}
+#mview .dchip.on{background:#111;border-color:#111;color:#fff}#mview .dchip.on small{color:#ddd}
+#mview .dchip.none{opacity:.45}
+#mview .vtags{display:inline-flex;gap:2px;margin-left:4px}
 /* 線上版開啟時：先顯示載入圖示，不顯示「拖入檔案」畫面 */
 .siteloader{display:none;flex-direction:column;align-items:center;gap:1rem;padding:4rem 1rem;color:var(--muted);font-weight:700}
 .siteloader .spin{width:48px;height:48px;border:5px solid #e6eef7;border-top-color:var(--accent);border-radius:50%;animation:fvspin .8s linear infinite}
@@ -231,7 +305,7 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
 #mview #mv-reset{grid-column:1/-1}
 #mview .btn.on{background:#111;border-color:#111;color:#fff}
 #mview .btn.pink{color:var(--bad-ink)}#mview .btn.pink.on{background:var(--bad);border-color:var(--bad);color:#fff}
-#mview .mtabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+#mview .mtabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 #mview .mtab{position:relative;border:0;background:transparent;color:var(--sub);min-height:58px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:700}
 #mview .mtab .ic{font-size:19px;line-height:1.1}
 #mview .mtab .n{position:absolute;top:4px;left:calc(50% + 8px);font-size:10px;background:var(--accbg);color:var(--acc-ink);border-radius:64px;padding:0 6px;line-height:16px}
@@ -306,20 +380,23 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
     <div class="tabs needdata">
       <button class="tab on" data-tab="pivot" type="button">📋 月報總表</button>
       <button class="tab" data-tab="detail" type="button">🏪 店家明細</button>
+      <button class="tab" data-tab="daily" type="button">📅 每日訪店明細</button>
       <button class="tab" data-tab="settings" type="button">⚙️ 訪次標準與規則</button>
     </div>
     <button class="hbtn sw needdata" id="btn-mobile" type="button" title="改用手機版畫面（手機上會自動使用）">📱 手機版</button>
+    <span class="hacts">
+      <button class="hbtn ic noimp" id="btn-import" type="button" title="匯入資料">📥</button>
+      <button class="hbtn ic needdata" id="btn-xlsx" type="button" title="匯出 Excel">📊</button>
+      <button class="hbtn ic needdata noimp" id="btn-snap" type="button" title="另存檢視版">🔒</button>
+      <button class="hbtn ic needdata noimp" id="btn-gh" type="button" title="產生 GitHub 資料檔（data.json）">🌐</button>
+      <button class="hbtn ic needdata" id="btn-print" type="button" title="列印">🖨️</button>
+      <button class="hbtn ic hidden" id="btn-lock" type="button" title="登出（清除這台裝置記住的密碼）">🔐</button>
+    </span>
   </div>
   <div class="hrow2">
     <button class="backbtn" id="btn-back" type="button" disabled title="回到上一個畫面（也可以用滑鼠側鍵或 Alt＋←）">← 返回<span class="bt" id="back-to"></span></button>
     <span class="crumb" id="crumb">督導管理系統 › <b>訪頻達成</b></span>
-    <span class="sp"></span>
-    <button class="hbtn noimp" id="btn-import" type="button">📥 匯入資料</button>
-    <button class="hbtn needdata" id="btn-xlsx" type="button">📊 匯出 Excel</button>
-    <button class="hbtn needdata noimp" id="btn-snap" type="button">🔒 另存檢視版</button>
-    <button class="hbtn needdata noimp" id="btn-gh" type="button" title="產生 data.json，上傳到 GitHub 的 Sales-visit-count 網站，大家打開網頁就會看到最新資料">🌐 產生 GitHub 資料檔</button>
-    <button class="hbtn needdata" id="btn-print" type="button">🖨️ 列印</button>
-    <button class="hbtn hidden" id="btn-lock" type="button" title="清除這台裝置記住的密碼">🔐 登出</button>
+    <span class="afil" id="afil"></span>
   </div>
 </header>
 
@@ -373,12 +450,25 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
       <button class="chip" data-st="未去" type="button">尚未拜訪（0 次）</button>
       <button class="chip" data-st="達成" type="button">達成</button>
       <button class="chip" data-st="次要" type="button">次要通路</button>
+      <button class="chip" data-st="次要已訪" type="button">次要通路已訪</button>
       <button class="chip" data-st="全部" type="button">全部</button>
       <input type="text" id="q" placeholder="搜尋店名／代碼／訪員" style="width:200px">
       <span id="pathbar"></span>
       <span class="range" id="detail-count"></span>
+      <button class="btn sm" id="btn-todaily" type="button" title="同樣的範圍與條件，改用每日訪店明細看哪天去、誰去">📅 用每日明細看這些店</button>
     </div>
     <div class="tbl-wrap" id="detail-wrap"></div>
+  </div>
+  <div class="panel hidden" id="p-daily">
+    <div class="tools">
+      <span class="lbl">通路組合</span><span id="dg-tier"></span>
+      <span class="lbl" style="margin-left:.5rem">本月拜訪</span><span id="dg-vis"></span>
+      <input type="text" id="dg-q" placeholder="搜尋店名／代碼／訪員" style="width:200px">
+      <span class="range" id="dg-count"></span>
+    </div>
+    <div class="legend"><b id="dg-title" style="color:var(--text)"></b><button class="lgbtn" id="dg-legtog" type="button">🏷️ 圖例說明 ▾</button><span style="font-size:.78rem">滑鼠移到格子裡的字上也會顯示說明</span></div>
+    <div class="legend hidden" id="dg-legbox"></div>
+    <div class="tbl-wrap" id="daily-wrap"></div>
   </div>
   <div class="panel hidden" id="p-settings"></div>
 </main>
@@ -398,6 +488,8 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
   <button id="mv-top" type="button" title="回到最上面">↑</button>
 </section>
 
+<dialog id="dlg-visit" class="big"><div class="dhead"><h3 id="dv-title"></h3><button class="dclose" id="dv-close" type="button">✕ 關閉</button></div><div class="dsub" id="dv-sub"></div><div class="dbody" id="dv-body"></div></dialog>
+
 <dialog id="dlg-snap">
   <h3>🔒 另存檢視版</h3>
   <p style="font-size:.85rem;line-height:1.6;color:var(--muted)">檢視版只含勾選營業所的資料，收到的人只能看、不能重新匯入或改訪次標準（📊 匯出 Excel、🖨️ 列印照常可用）。</p>
@@ -413,9 +505,12 @@ body.mobile .hdr,body.mobile #app,body.mobile #entry{display:none!important}
 <script id="fv-main">
 'use strict';
 const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-const APP = { ver: '#011', time: '2026/12/18 12:00' };
+const APP = { ver: '#014', time: '2026/12/30 16:40' };
 // 版本紀錄：序號一路遞增（北部營業處規則），新版加在最上面
 const VERSIONS = [
+  ['#014', '2026/12/30', '版面優化：每日明細左邊 5 欄（店名～本月）與日期表頭凍結、沒資料的日欄變窄、週末底色加深、圖例改成預設收合的「🏷️ 圖例說明」；同一格多位訪員用虛線隔開；數字卡改成一列、整張卡可點（滑過會浮起＋外框＋↗）、目前篩選中的卡有藍框；次要通路視角只留家數／已訪／拜訪次數／平均；兩張次要通路卡合併；匯出／列印／登出移到右上角只留圖示；第二列顯示目前套用中的篩選（可按 × 移除）與「一鍵重設篩選」'],
+  ['#013', '2026/12/30', '每日訪店明細與其他頁面連動：上方數字卡在每日明細分頁時依本頁篩選計算（目標家數也跟著變），每張卡的數字都能點、點了直接篩選每日明細；本月拜訪多「已達成／未達」；月報總表每列加 📅 直接看該範圍的每日明細；店家明細店名可點看拜訪紀錄、加「📅 用每日明細看這些店」；格子改成每種問卷一個字（藥＝藥味酒、泡＝雲泡、貌＝店家樣貌、菸＝菸架查核、室＝室內外點、五＝五大陳列、督＝督導跟訪…）'],
+  ['#012', '2026/12/30', '新增「📅 每日訪店明細」分頁（月總覽格子：每列一家店、每格顯示當天去的訪員與工作：巡補／查核／調查／到站）；點店名看該店本月每次拜訪、點日期看當天去了哪些店；新增「次要通路已訪家數」（卡片、月報總表欄位、店家明細篩選），看得出次要通路本月去了哪幾家；手機版新增「📅 每日」分頁；資料檔改 v3（多存訪員與工作類型）'],
   ['#011', '2026/12/18', '依北部營業處網頁風格改版：藍黃配色、膠囊按鈕、頂部兩列（版本黃膠囊＋分頁／返回＋麵包屑）、電腦版左右滿版、表頭與第一欄凍結；營業所改固定順序；篩選按鈕顯示家數並連動；手機版改淺色＋底部分頁列；新增 m.html 手機版網址'],
   ['#010', '2026/12/14', '手機版通路選單不顯示空白選項（修正「全部通路」被蓋掉）'],
   ['#009', '2026/12/04', '新增手機版檢視（舊版號 v1.8）'],
@@ -448,6 +543,7 @@ const S = {
   month: '', filters: { branch: new Set(), office: new Set(), channel: new Set(), staff: new Set() },
   dims: ['office', 'channel'], collapsed: new Set(),
   detail: { st: '未達', q: '', path: [], sortKey: 'gap', sortDir: -1, limit: 500 },
+  daily: { tier: '全部', vis: '全部', q: '', path: [], limit: 150 },
   tab: 'pivot', viewOnly: false, site: false, pw: '', snapMeta: null, nav: [],
   cache: null,
 };
@@ -562,7 +658,7 @@ function parseCustomer(aoa, h) {
 function parseVisit(aoa, h) {
   const hr = aoa[h].map(str); const sub = (aoa[h + 1] || []).map(str);
   const iCode = colIdx(hr, '店家代碼'), iTime = colIdx(hr, '打卡時間'), iMon = colIdx(hr, '月份');
-  const iExec = colIdx(hr, '訪店執行事項');
+  const iExec = colIdx(hr, '訪店執行事項'); const iStaff = ['業務員', '執行人員', '人員'].map(k => colIdx(hr, k)).find(i => i >= 0) ?? -1;
   let iEnd = hr.findIndex((c, k) => k > iExec && c); if (iEnd < 0) iEnd = hr.length;
   const hasSub = sub.some(c => c === '操作誤按' || c === '日常巡訪(含商化作業)');
   const iMis = hasSub ? sub.indexOf('操作誤按') : -1;
@@ -572,16 +668,48 @@ function parseVisit(aoa, h) {
     const ymd = toYmd(r[iTime]) || toYmd(iMon >= 0 ? r[iMon] : ''); if (!ymd) continue;
     let mistap = false;
     if (iMis >= 0 && str(r[iMis])) { mistap = true; for (let k = iExec; k < iEnd; k++) if (k !== iMis && str(r[k])) { mistap = false; break; } }
-    S.recs.visit.push({ code, ymd, mistap }); n++; months.add(ymd.slice(0, 7));
+    S.recs.visit.push({ code, ymd, mistap, staff: iStaff >= 0 ? str(r[iStaff]) : '', bits: 0 }); n++; months.add(ymd.slice(0, 7));
   }
   return { kind: 'visit', info: `${n.toLocaleString()} 筆拜訪（${[...months].sort().reverse().join('、')}）` };
 }
+// 工作流程（逗號分隔的問卷名稱）→ 每一種問卷一個字的標籤；比對順序由上而下，第一個符合的算數
+// 「到站打卡」「※必填－訪店紀錄」「拜訪內容說明」是每次都有的基本項目，不另外標；什麼都沒有＝「到」
+const VBITS = [
+  [1024, '督', '督導跟訪／主管督導', /督導/, '#c2185b', '#fff'],
+  [128, '室', '室內外點查核', /室內外點/, '#455a64', '#fff'],
+  [64, '菸', '菸架查核', /菸架/, '#6d4c41', '#fff'],
+  [256, '五', '啤酒五大陳列查核', /五大陳列/, '#e65100', '#fff'],
+  [512, '烈', '烈酒架查核／烈酒活動', /烈酒/, '#8e1b1b', '#fff'],
+  [4, '藥', '藥味酒（酒標貼／調價訪查）', /藥味酒/, '#6a1b9a', '#fff'],
+  [8, '泡', '雲泡上架調查', /雲泡/, '#00838f', '#fff'],
+  [16, '缺', '缺貨通報', /缺貨/, '#cc0008', '#fff'],
+  [32, '貌', '即飲店家樣貌', /樣貌/, '#0a8a00', '#fff'],
+  [1, '巡', '巡補回報', /巡補/, '#0058a3', '#fff'],
+  [2, '查', '通路查核（統一／全家／萊爾富／OK／全聯／美廉／家樂福／小北…）', /查核/, '#ffdb00', '#111'],
+  [2048, '照', '拍照／活動照片', /拍照|照片/, '#9e9e9e', '#fff'],
+  [4096, '問', '其他問卷（不定期訪查、商情、售價回報…）', /./, '#78909c', '#fff'],
+];
+const VBASE = /^(到站打卡|「※必填－訪店紀錄」|拜訪內容說明)$/;
+function flowBits(t) {
+  let b = 0;
+  for (const it of str(t).split(/[,，]/).map(x => x.trim()).filter(Boolean)) {
+    if (VBASE.test(it)) continue; const hit = VBITS.find(x => x[3].test(it)); if (hit) b |= hit[0];
+  }
+  return b;
+}
+const VORDER = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096].map(bit => VBITS.find(x => x[0] === bit));
+const shortName = n => str(n).replace(/-\d+$/, '') || '—';
+const vt1 = x => `<span class="vt" style="background:${x[4]};color:${x[5]}" title="${x[2]}">${x[1]}</span>`;
+const VT0 = '<span class="vt vt-0" title="只有到站打卡＋必填訪店紀錄">到</span>';
+function vtags(bits) { return bits ? VORDER.filter(x => bits & x[0]).map(vt1).join('') : VT0; }
+function vnames(bits) { return bits ? VORDER.filter(x => bits & x[0]).map(x => x[2].replace(/（.*$/, '')).join('、') : '到站打卡'; }
+function vlegend(usedBits) { return VORDER.filter(x => usedBits == null || (usedBits & x[0])).map(x => `<span>${vt1(x)}${x[2]}</span>`).join('') + `<span>${VT0}只有到站打卡＋必填訪店紀錄</span>`; }
 function parseTask(aoa, h) {
-  const hr = aoa[h].map(str); const iCode = colIdx(hr, '店家代碼'), iTime = colIdx(hr, '打卡時間');
+  const hr = aoa[h].map(str); const iCode = colIdx(hr, '店家代碼'), iTime = colIdx(hr, '打卡時間'), iStaff = colIdx(hr, '業務員'), iFlow = colIdx(hr, '工作流程');
   let n = 0; const months = new Set();
   for (let i = h + 1; i < aoa.length; i++) {
     const r = aoa[i]; const code = str(r[iCode]); const ymd = toYmd(r[iTime]); if (!code || !ymd) continue;
-    S.recs.task.push({ code, ymd, mistap: false }); n++; months.add(ymd.slice(0, 7));
+    S.recs.task.push({ code, ymd, mistap: false, staff: iStaff >= 0 ? str(r[iStaff]) : '', bits: iFlow >= 0 ? flowBits(r[iFlow]) : 0 }); n++; months.add(ymd.slice(0, 7));
   }
   return { kind: 'task', info: `${n.toLocaleString()} 筆已打卡工作（${[...months].sort().reverse().join('、')}）` };
 }
@@ -637,6 +765,9 @@ function buildCache() {
     const ym = r.ymd.slice(0, 7);
     let b = byMonth.get(ym); if (!b) byMonth.set(ym, b = { cnt: new Map(), minD: r.ymd, maxD: r.ymd });
     if (r.ymd < b.minD) b.minD = r.ymd; if (r.ymd > b.maxD) b.maxD = r.ymd;
+    // 每日明細：店 → 日 → 訪員 → 工作類型（不受「同店同日只算 1 次」影響）
+    if (!b.det) b.det = new Map(); let dm = b.det.get(r.code); if (!dm) b.det.set(r.code, dm = new Map());
+    const dd = +r.ymd.slice(8, 10); let wm = dm.get(dd); if (!wm) dm.set(dd, wm = new Map()); const who = r.staff || ''; wm.set(who, (wm.get(who) || 0) | (r.bits || 0));
     if (S.settings.dedupeDay) { const k = r.code + '|' + r.ymd; if (seen.has(k)) continue; seen.add(k); }
     b.cnt.set(r.code, (b.cnt.get(r.code) || 0) + 1);
     if (!b.last) b.last = new Map(); if ((b.last.get(r.code) || '') < r.ymd) b.last.set(r.code, r.ymd);
@@ -664,15 +795,15 @@ function storesFor(month) {
 // 一組店家的月報指標：A、D 依「通路」分開計算後加總（與月報 Excel 相同）
 function agg(list) {
   const ch = new Map();
-  let N2 = 0, B2 = 0;
-  for (const s of list) { if (s.tier !== '主要通路') { N2++; B2 += s.visits; continue; } let g = ch.get(s.channel); if (!g) ch.set(s.channel, g = { N: 0, B: 0, E: 0 }); g.N++; g.B += s.visits; if (s.ok) g.E++; }
+  let N2 = 0, B2 = 0, V2 = 0;
+  for (const s of list) { if (s.tier !== '主要通路') { N2++; B2 += s.visits; if (s.visits > 0) V2++; continue; } let g = ch.get(s.channel); if (!g) ch.set(s.channel, g = { N: 0, B: 0, E: 0 }); g.N++; g.B += s.visits; if (s.ok) g.E++; }
   let N = 0, A = 0, B = 0, D = 0, E = 0;
   for (const [c, g] of ch) {
     const p = S.settings.param[c] != null ? +S.settings.param[c] : 1;
     const a = Math.ceil(Math.round(g.N * p * 1e6) / 1e6);
     N += g.N; A += a; B += g.B; E += g.E; D += Math.max(0, a - g.E);
   }
-  return { N, A, B, E, D, miss: N - E, C: A ? B / A : null, F: A ? 1 - D / A : null, N2, B2, T: N + N2 };
+  return { N, A, B, E, D, miss: N - E, C: A ? B / A : null, F: A ? 1 - D / A : null, N2, B2, V2, T: N + N2 };
 }
 function filteredList() {
   const { list } = storesFor(S.month); const f = S.filters;
@@ -694,7 +825,28 @@ function renderHdr() {
   $('hdr-time').textContent = [b ? `資料截至 ${b.maxD.replace(/-/g, '/')}` : ''].filter(Boolean).join('｜');
   const v = viewState(); const scope = v.staff.length ? v.staff.join('、') : v.office.length ? v.office.join('、') : '全部營業所';
   $('crumb').innerHTML = `督導管理系統 › 訪頻達成 › <b>${esc(TAB_NAME[S.tab] || '')}</b> › ${esc(scope)}`;
+  renderAfil();
 }
+// 第二列：目前套用中的篩選條件，每個都能按 × 移除；有任何條件時顯示「一鍵重設」
+function renderAfil() {
+  const box = $('afil'); if (!box) return; const f = S.filters; const chips = [];
+  [['branch', '營業處'], ['office', '營業所'], ['channel', '通路'], ['staff', '訪員']].forEach(([k, n]) => { if (f[k].size) chips.push([n + '：' + [...f[k]].map(x => k === 'staff' ? shortName(x) : x).join('、'), () => f[k].clear()]); });
+  if (S.tab === 'daily') {
+    const D = S.daily;
+    if (D.tier !== '全部') chips.push(['通路組合：' + D.tier.replace('通路', ''), () => { D.tier = '全部'; }]);
+    if (D.vis !== '全部') chips.push(['本月拜訪：' + ({ 有去: '有去', 沒去: '沒去', 達成: '已達成', 未達: '未達' }[D.vis] || D.vis), () => { D.vis = '全部'; }]);
+    if (D.path && D.path.length) chips.push(['範圍：' + D.path.map(p => p.val).join('›'), () => { D.path = []; }]);
+    if (D.q) chips.push(['搜尋：' + D.q, () => { D.q = ''; $('dg-q').value = ''; }]);
+  } else if (S.tab === 'detail') {
+    const d = S.detail;
+    if (d.path.length) chips.push(['範圍：' + d.path.map(p => p.val).join('›'), () => { d.path = []; }]);
+    if (d.q) chips.push(['搜尋：' + d.q, () => { d.q = ''; $('q').value = ''; }]);
+  }
+  box.innerHTML = chips.map((c, i) => `<span class="fchip">${esc(c[0])}<button type="button" data-fi="${i}" title="移除這個條件">×</button></span>`).join('') + (chips.length ? '<button class="freset" type="button" id="afil-reset" title="清除所有篩選條件">⟲ 一鍵重設篩選</button>' : '');
+  box.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { pushNav(); chips[+b.dataset.fi][1](); afterFilter(); });
+  const r = $('afil-reset'); if (r) r.onclick = () => { pushNav(); chips.forEach(c => c[1]()); afterFilter(); };
+}
+function afterFilter() { pruneStaff(); S.detail.limit = 500; S.daily.limit = 150; renderAll(); }
 function renderMonthSel() {
   const sel = $('sel-month'); const ms = S.cache.months;
   sel.innerHTML = ms.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${m.slice(0, 4)} 年 ${+m.slice(5)} 月</option>`).join('') || '<option>（沒有拜訪資料）</option>';
@@ -754,25 +906,53 @@ function renderChips() {
   chipRow('fr-channel', '通路別', [...new Set(list.map(s => s.channel))], f.channel, cmpChannel, countBy(but('channel'), 'channel'));
   renderStaff();
 }
+// 數字卡點擊對應：status → 店家明細的處所訪況；daily → 每日明細的 通路組合／本月拜訪
+const KGO = {
+  '目標': { st: '主要', daily: ['主要通路', '全部'] }, '拜訪': { st: '主要', daily: ['主要通路', '有去'] },
+  '達成': { st: '達成', daily: ['主要通路', '達成'] }, '未達': { st: '未達', daily: ['主要通路', '未達'] },
+  '次要': { st: '次要', daily: ['次要通路', '全部'] }, '次要已訪': { st: '次要已訪', daily: ['次要通路', '有去'] },
+};
+const ST2DAILY = { '未達': ['主要通路', '未達'], '未去': ['主要通路', '沒去'], '達成': ['主要通路', '達成'], '主要': ['主要通路', '全部'], '次要': ['次要通路', '全部'], '次要已訪': ['次要通路', '有去'], '全部': ['全部', '全部'] };
+function goDaily(tier, vis, path, q) { Object.assign(S.daily, { tier, vis, path: (path || []).slice(), q: q || '', limit: 150 }); $('dg-q').value = q || ''; if (S.tab === 'daily') { renderDaily(); renderKpis(); renderHdr(); } else switchTab('daily'); }
 function renderKpis() {
-  const a = agg(filteredList());
-  const k = (l, v, h, cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h || ''}</div></div>`;
-  $('kpis').innerHTML =
-    k('訪店達成率 (F)', `<span class="pct ${pctCls(a.F)}" style="font-size:1.3rem">${fmtP(a.F)}</span>`, '＝1 − D÷A', 'main') +
-    k('目標店家總數 (A)', fmtN(a.A), paramAllOne() ? '' : `店家數 ${fmtN(a.N)}（依參數折算）`) +
-    k('拜訪總次數 (B)', fmtN(a.B)) +
-    k('平均拜訪次數 (C)', fmt2(a.C), '＝B÷A') +
-    k('已訪達成家數 (E)', `<span class="lnk" style="color:var(--ok)" data-go="達成">${fmtN(a.E)}</span>`, '點數字看已達成店家') +
-    k('未達訪次家數 (D)', `<span class="lnk" data-go="未達">${fmtN(a.D)}</span>`, paramAllOne() ? '點數字看未達店家' : '扣除參數後仍不足的家數（點數字看未達店家）') +
-    k('次要通路家數', `<span class="lnk" style="color:#1d4ed8" data-go="次要">${fmtN(a.N2)}</span>`, `不計訪頻・負責總家數 ${fmtN(a.T)}`) +
-    (paramAllOne() ? '' : k('實際未達店數', `<span class="lnk" data-go="未達">${fmtN(a.miss)}</span>`, '訪次低於標準的店（點擊看明細）'));
-  $('kpis').querySelectorAll('[data-go]').forEach(g => g.onclick = () => { pushNav(); S.detail.path = []; S.detail.st = g.dataset.go; S.detail.limit = 500; switchTab('detail'); });
+  const onDaily = S.tab === 'daily'; const D = S.daily;
+  const L = onDaily ? dailyList() : filteredList(); const a = agg(L);
+  const secOnly = onDaily && D.tier === '次要通路';
+  const cur = onDaily ? `${D.tier}|${D.vis}` : '';
+  const isOn = go => onDaily && KGO[go] && `${KGO[go].daily[0]}|${KGO[go].daily[1]}` === cur;
+  const lk = (v, color) => `<span class="lnk" ${color ? `style="color:${color}"` : ''}>${v}</span>`;
+  // 整張卡可點：data-kgo 放在卡片上
+  const k = (l, v, h, cls = '', go = '') => `<div class="kpi ${cls} ${go ? 'clk' : ''} ${go && isOn(go) ? 'on' : ''}" ${go ? `data-kgo="${go}" title="${onDaily ? '點一下：在本頁篩選' : '點一下：看店家明細'}"` : ''}><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h || ''}</div></div>`;
+  let html;
+  if (secOnly) {
+    // 次要通路不計訪頻：只留家數、已訪、拜訪次數、平均
+    html = k('次要通路家數', lk(fmtN(a.N2), '#1d4ed8'), '不計訪頻', 'main', '次要') +
+      k('本月已訪家數', `${lk(fmtN(a.V2), '#1d4ed8')}<span class="sub2"> / ${fmtN(a.N2)} 家</span>`, a.N2 ? `已訪 ${fmtP(a.V2 / a.N2)}` : '', '', '次要已訪') +
+      k('拜訪總次數', fmtN(a.B2), '次要通路的拜訪次數') +
+      k('平均拜訪次數', fmt2(a.N2 ? a.B2 / a.N2 : null), '＝拜訪總次數÷家數');
+  } else {
+    html = k('訪店達成率 (F)', `<span class="pct ${pctCls(a.F)}" style="font-size:1.3rem">${fmtP(a.F)}</span>`, '＝1 − D÷A', 'main') +
+      k('目標店家總數 (A)', lk(fmtN(a.A), 'var(--text)'), paramAllOne() ? '主要通路店家' : `店家數 ${fmtN(a.N)}（依參數折算）`, '', '目標') +
+      k('拜訪總次數 (B)', lk(fmtN(a.B), 'var(--text)'), '主要通路', '', '拜訪') +
+      k('平均拜訪次數 (C)', fmt2(a.C), '＝B÷A') +
+      k('已訪達成家數 (E)', lk(fmtN(a.E), 'var(--ok)'), '訪次達標準', '', '達成') +
+      k('未達訪次家數 (D)', lk(fmtN(a.D)), paramAllOne() ? '訪次未達標準' : '扣除參數後仍不足', '', '未達') +
+      k('次要通路（不計訪頻）', `${lk(fmtN(a.V2), '#1d4ed8')}<span class="sub2"> / ${fmtN(a.N2)} 家已訪</span>`, `拜訪 ${fmtN(a.B2)} 次・負責總家數 ${fmtN(a.T)}`, '', '次要已訪') +
+      (paramAllOne() ? '' : k('實際未達店數', lk(fmtN(a.miss)), '訪次低於標準的店', '', '未達'));
+  }
+  $('kpis').innerHTML = html;
+  $('kpis').querySelectorAll('[data-kgo]').forEach(g => g.onclick = () => {
+    const c = KGO[g.dataset.kgo]; pushNav();
+    if (onDaily) { goDaily(c.daily[0], c.daily[1], S.daily.path, S.daily.q); return; }
+    if (c.st === '主要') { goDaily(c.daily[0], c.daily[1], [], ''); return; }
+    S.detail.path = []; S.detail.st = c.st; S.detail.limit = 500; switchTab('detail');
+  });
 }
 /* ---------- 返回鍵：每次換畫面前記下目前狀態，按返回就還原 ---------- */
-const TAB_NAME = { pivot: '月報總表', detail: '店家明細', settings: '訪次標準與規則' };
+const TAB_NAME = { pivot: '月報總表', detail: '店家明細', daily: '每日訪店明細', settings: '訪次標準與規則' };
 function viewState() {
   const f = S.filters, d = S.detail;
-  return { tab: S.tab, mtab: S.mtab, month: S.month, branch: [...f.branch], office: [...f.office], channel: [...f.channel], staff: [...f.staff], dims: S.dims.slice(), collapsed: [...S.collapsed], detail: { st: d.st, q: d.q, path: d.path.slice(), sortKey: d.sortKey, sortDir: d.sortDir } };
+  return { tab: S.tab, mtab: S.mtab, month: S.month, branch: [...f.branch], office: [...f.office], channel: [...f.channel], staff: [...f.staff], dims: S.dims.slice(), collapsed: [...S.collapsed], detail: { st: d.st, q: d.q, path: d.path.slice(), sortKey: d.sortKey, sortDir: d.sortDir }, daily: { ...S.daily, path: (S.daily.path || []).slice() }, mvDay: S.mvDay };
 }
 function navLabel(v) {
   const scope = v.staff.length ? v.staff.join('、') : v.office.length ? v.office.join('、') : '';
@@ -788,8 +968,8 @@ function goBack() {
   S.month = v.month; ['branch', 'office', 'channel', 'staff'].forEach(k => { S.filters[k] = new Set(v[k]); });
   S.dims = v.dims; S.collapsed = new Set(v.collapsed); Object.assign(S.detail, v.detail, { limit: 500 });
   $('q').value = S.detail.q || '';
-  if (v.mtab) S.mtab = v.mtab;
-  S.tab = v.tab; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v.tab)); ['pivot', 'detail', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== v.tab));
+  if (v.mtab) S.mtab = v.mtab; if (v.daily) { S.daily = { ...v.daily, path: (v.daily.path || []).slice(), limit: 150 }; $('dg-q').value = S.daily.q || ''; } if ('mvDay' in v) S.mvDay = v.mvDay;
+  S.tab = v.tab; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v.tab)); ['pivot', 'detail', 'daily', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== v.tab));
   renderAll(); updateBack();
 }
 function updateBack() {
@@ -797,8 +977,8 @@ function updateBack() {
   b.disabled = !v; $('back-to').textContent = v ? navLabel(v) : ''; const mb = $('mv-back'); if (mb) mb.disabled = !v;
 }
 function paramAllOne() { return CH_ORDER.concat(Object.keys(S.settings.param)).every(c => S.settings.param[c] == null || +S.settings.param[c] === 1); }
-function switchTab(t) { S.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['pivot', 'detail', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== t)); renderTab(); renderHdr(); }
-function renderTab() { if (S.tab === 'pivot') renderPivot(); else if (S.tab === 'detail') renderDetail(); else renderSettings(); }
+function switchTab(t) { const was = S.tab; S.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['pivot', 'detail', 'daily', 'settings'].forEach(p => $('p-' + p).classList.toggle('hidden', p !== t)); renderTab(); renderHdr(); if (was === 'daily' || t === 'daily') renderKpis(); }
+function renderTab() { if (S.tab === 'pivot') renderPivot(); else if (S.tab === 'detail') renderDetail(); else if (S.tab === 'daily') renderDaily(); else renderSettings(); }
 
 /* ---------- 月報總表 ---------- */
 function buildTree(list, dims, depth = 0, path = []) {
@@ -813,21 +993,22 @@ function renderPivot() {
   $('dimsel').innerHTML = [0, 1, 2].map(i => `<select data-i="${i}"><option value="">${i ? '（無）' : ''}</option>${Object.entries(DIMS).map(([k, n]) => `<option value="${k}" ${S.dims[i] === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`).join(' → ');
   $('dimsel').onchange = e => { const sels = [...$('dimsel').querySelectorAll('select')].map(s => s.value).filter(Boolean); const u = [...new Set(sels)]; if (u.length) { pushNav(); S.dims = u; S.collapsed.clear(); } renderPivot(); };
   const list = filteredList(); const tree = buildTree(list, S.dims); const tot = agg(list); const one = paramAllOne();
-  const head = `<tr><th style="text-align:left">${S.dims.map(d => DIMS[d]).join(' › ')}</th><th>目標店家總數<span class="colhint">(A)</span></th><th>拜訪總次數<span class="colhint">(B)</span></th><th>平均拜訪次數<span class="colhint">(C)</span></th><th>已訪（達成）家數<span class="colhint">(E)・點按鈕查店家</span></th><th>未達訪次家數<span class="colhint">(D)・點按鈕查店家</span></th><th>訪店達成率<span class="colhint">(F)</span></th><th>次要通路家數<span class="colhint">不計訪頻・點按鈕查店家</span></th><th>負責總家數<span class="colhint">主要＋次要</span></th>${one ? '' : '<th>店家數<span class="colhint">&nbsp;</span></th><th>實際未達店數<span class="colhint">點數字看明細</span></th>'}</tr>`;
+  const head = `<tr><th style="text-align:left">${S.dims.map(d => DIMS[d]).join(' › ')}</th><th>目標店家總數<span class="colhint">(A)</span></th><th>拜訪總次數<span class="colhint">(B)</span></th><th>平均拜訪次數<span class="colhint">(C)</span></th><th>已訪（達成）家數<span class="colhint">(E)・點按鈕查店家</span></th><th>未達訪次家數<span class="colhint">(D)・點按鈕查店家</span></th><th>訪店達成率<span class="colhint">(F)</span></th><th>次要通路家數<span class="colhint">不計訪頻・點按鈕查店家</span></th><th>次要通路已訪<span class="colhint">本月去過・點按鈕查店家</span></th><th>負責總家數<span class="colhint">主要＋次要</span></th>${one ? '' : '<th>店家數<span class="colhint">&nbsp;</span></th><th>實際未達店數<span class="colhint">點數字看明細</span></th>'}</tr>`;
   const rows = [];
-  const cells = (m, key) => `<td>${fmtN(m.A)}</td><td>${fmtN(m.B)}</td><td>${fmt2(m.C)}</td><td>${m.E ? `<button class="dbtn ok" data-k="${esc(key)}" data-st="達成" type="button" title="查看已達成的店家">${fmtN(m.E)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td>${m.D ? `<button class="dbtn" data-k="${esc(key)}" data-st="未達" type="button" title="查看尚未達標的店家">${fmtN(m.D)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td><span class="pct ${pctCls(m.F)}">${fmtP(m.F)}</span></td><td>${m.N2 ? `<button class="dbtn sec" data-k="${esc(key)}" data-st="次要" type="button" title="查看次要通路店家">${fmtN(m.N2)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td><b>${fmtN(m.T)}</b></td>${one ? '' : `<td>${fmtN(m.N)}</td><td>${m.miss ? `<span class="lnk" data-k="${esc(key)}" data-st="未達">${fmtN(m.miss)}</span>` : '<span class="zero">0</span>'}</td>`}`;
+  const cells = (m, key) => `<td>${fmtN(m.A)}</td><td>${fmtN(m.B)}</td><td>${fmt2(m.C)}</td><td>${m.E ? `<button class="dbtn ok" data-k="${esc(key)}" data-st="達成" type="button" title="查看已達成的店家">${fmtN(m.E)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td>${m.D ? `<button class="dbtn" data-k="${esc(key)}" data-st="未達" type="button" title="查看尚未達標的店家">${fmtN(m.D)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td><span class="pct ${pctCls(m.F)}">${fmtP(m.F)}</span></td><td>${m.N2 ? `<button class="dbtn sec" data-k="${esc(key)}" data-st="次要" type="button" title="查看次要通路店家">${fmtN(m.N2)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td>${m.V2 ? `<button class="dbtn sec" data-k="${esc(key)}" data-st="次要已訪" type="button" title="查看本月去過的次要通路店家">${fmtN(m.V2)} 家 ▸</button>` : '<span class="zero">0</span>'}</td><td><b>${fmtN(m.T)}</b></td>${one ? '' : `<td>${fmtN(m.N)}</td><td>${m.miss ? `<span class="lnk" data-k="${esc(key)}" data-st="未達">${fmtN(m.miss)}</span>` : '<span class="zero">0</span>'}</td>`}`;
   const nodeMap = new Map();
   const walk = nodes => nodes.forEach(n => {
     nodeMap.set(n.key, n);
     const open = !S.collapsed.has(n.key); const hasK = n.kids.length > 0;
-    rows.push(`<tr class="${n.depth === 0 && S.dims.length > 1 ? 'lv0' : ''}"><td class="l" style="padding-left:${0.5 + n.depth * 1.4}rem">${hasK ? `<span class="tg" data-t="${esc(n.key)}">${open ? '▾' : '▸'}</span>` : '<span class="tg"></span>'}${esc(n.label)}${n.depth === 0 && hasK ? ' 合計' : ''}</td>${cells(n.m, n.key)}</tr>`);
+    rows.push(`<tr class="${n.depth === 0 && S.dims.length > 1 ? 'lv0' : ''}"><td class="l" style="padding-left:${0.5 + n.depth * 1.4}rem">${hasK ? `<span class="tg" data-t="${esc(n.key)}">${open ? '▾' : '▸'}</span>` : '<span class="tg"></span>'}${esc(n.label)}${n.depth === 0 && hasK ? ' 合計' : ''} <button class="dayic" data-dk="${esc(n.key)}" type="button" title="在每日訪店明細看這個範圍">📅</button></td>${cells(n.m, n.key)}</tr>`);
     if (open) walk(n.kids);
   });
   walk(tree);
-  rows.push(`<tr class="tot"><td class="l">總計</td>${cells(tot, '__ALL__')}</tr>`);
+  rows.push(`<tr class="tot"><td class="l">總計 <button class="dayic" data-dk="__ALL__" type="button" title="在每日訪店明細看全部">📅</button></td>${cells(tot, '__ALL__')}</tr>`);
   $('pivot-wrap').innerHTML = list.length ? `<table class="t">${head}${rows.join('')}</table>` : '<p style="padding:1rem">目前篩選條件下沒有目標店家。</p>';
   $('pivot-wrap').onclick = e => {
     const t = e.target.closest('[data-t]'); if (t) { const k = t.dataset.t; S.collapsed.has(k) ? S.collapsed.delete(k) : S.collapsed.add(k); renderPivot(); return; }
+    const dl = e.target.closest('[data-dk]'); if (dl) { pushNav(); const k = dl.dataset.dk; goDaily('全部', '全部', k === '__ALL__' ? [] : nodeMap.get(k).path, ''); return; }
     const l = e.target.closest('[data-k]'); if (l) { pushNav(); const k = l.dataset.k; S.detail.path = k === '__ALL__' ? [] : nodeMap.get(k).path; S.detail.st = l.dataset.st || '未達'; S.detail.limit = 500; switchTab('detail'); }
   };
   $('btn-collapse').onclick = () => { tree.forEach(n => { if (n.kids.length) S.collapsed.add(n.key); }); renderPivot(); };
@@ -840,7 +1021,7 @@ DCOLS.splice(2, 0, ['tier', '通路組合', 'l']);
 function detailList() {
   const d = S.detail; const q = d.q.trim().toLowerCase();
   let L = filteredList().filter(s => d.path.every(p => (s[p.dim] || '（空白）') === p.val));
-  if (d.st === '未達') L = L.filter(s => s.ok === false); else if (d.st === '未去') L = L.filter(s => s.ok === false && s.visits === 0); else if (d.st === '達成') L = L.filter(s => s.ok === true); else if (d.st === '次要') L = L.filter(s => s.tier !== '主要通路');
+  if (d.st === '未達') L = L.filter(s => s.ok === false); else if (d.st === '未去') L = L.filter(s => s.ok === false && s.visits === 0); else if (d.st === '達成') L = L.filter(s => s.ok === true); else if (d.st === '次要') L = L.filter(s => s.tier !== '主要通路'); else if (d.st === '次要已訪') L = L.filter(s => s.tier !== '主要通路' && s.visits > 0);
   if (q) L = L.filter(s => (s.name + ' ' + s.code + ' ' + s.staff).toLowerCase().includes(q));
   const k = d.sortKey, dir = d.sortDir;
   L.sort((a, b) => { const x = k === 'ok' ? okRank(a) : a[k], y = k === 'ok' ? okRank(b) : b[k]; const c = (typeof x === 'number' || typeof x === 'boolean') ? (x - y) : (CMP[k] || zh)(x, y); return c * dir || cmpOffice(a.office, b.office) || cmpChannel(a.channel, b.channel) || zh(a.name, b.name); });
@@ -861,11 +1042,94 @@ function renderDetail() {
     if (k === 'tier') return `<td class="l">${s.tier === '主要通路' ? '主要' : '<span style="color:#1d4ed8;font-weight:700">次要</span>'}</td>`;
     if (k === 'gap') return `<td>${s.gap ? `<b style="color:var(--bad)">${s.gap}</b>` : '<span class="zero">0</span>'}</td>`;
     if (k === 'visits') return `<td><b>${s.visits}</b></td>`;
+    if (k === 'name') return `<td class="l"><button class="slink" data-store="${esc(s.code)}" type="button">${esc(s.name)}</button></td>`;
     return `<td class="${c}">${esc(s[k])}</td>`;
   }).join('') + '</tr>').join('');
   $('detail-wrap').innerHTML = L.length ? `<table class="t">${head}${body}</table>${L.length > d.limit ? `<button class="btn sm more" id="btn-more" type="button">再顯示 ${Math.min(2000, L.length - d.limit).toLocaleString()} 家（剩 ${(L.length - d.limit).toLocaleString()}）</button>` : ''}` : '<p style="padding:1rem">沒有符合條件的店家。</p>';
   const m = $('btn-more'); if (m) m.onclick = () => { d.limit += 2000; renderDetail(); };
+  $('detail-wrap').querySelectorAll('[data-store]').forEach(x => x.onclick = () => openStoreDlg(x.dataset.store));
+  $('btn-todaily').onclick = () => { pushNav(); const t = ST2DAILY[d.st] || ['全部', '全部']; goDaily(t[0], t[1], d.path, d.q); };
   $('detail-wrap').querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { const k = th.dataset.s; if (d.sortKey === k) d.sortDir *= -1; else { d.sortKey = k; d.sortDir = (k === 'gap' || k === 'visits' || k === 'std') ? -1 : 1; } renderDetail(); });
+}
+
+
+/* ---------- 每日訪店明細（#012） ---------- */
+const WK = ['日', '一', '二', '三', '四', '五', '六'];
+const chLv = s => { const c = str(s.channel).replace('通路', ''); const l = str(s.level); return !l ? c : l.startsWith(c) || l === c ? l : `${c}・${l}`; };
+function monthInfo(month) {
+  const [y, m] = month.split('-').map(Number); const nd = new Date(y, m, 0).getDate();
+  const days = []; for (let d = 1; d <= nd; d++) { const w = new Date(y, m - 1, d).getDay(); days.push({ d, w, we: w === 0 || w === 6 }); }
+  return { y, m, nd, days };
+}
+function usedBitsOf(det) { let u = 0; for (const dm of det.values()) for (const wm of dm.values()) for (const b of wm.values()) u |= b; return u; }
+function monthDet() { const b = S.cache && S.cache.byMonth.get(S.month); return (b && b.det) || new Map(); }
+function dailyList() {
+  const D = S.daily; const det = monthDet(); const q = D.q.trim().toLowerCase();
+  let L = filteredList();
+  if (D.tier !== '全部') L = L.filter(s => s.tier === D.tier);
+  if (D.path && D.path.length) L = L.filter(s => D.path.every(p => (s[p.dim] || '（空白）') === p.val));
+  if (D.vis === '有去') L = L.filter(s => det.has(s.code)); else if (D.vis === '沒去') L = L.filter(s => !det.has(s.code));
+  else if (D.vis === '達成') L = L.filter(s => s.ok === true); else if (D.vis === '未達') L = L.filter(s => s.ok === false);
+  if (q) L = L.filter(s => { if ((s.name + ' ' + s.code + ' ' + s.staff).toLowerCase().includes(q)) return true; const dm = det.get(s.code); if (!dm) return false; for (const wm of dm.values()) for (const n of wm.keys()) if (n.toLowerCase().includes(q)) return true; return false; });
+  return L.sort((a, b) => cmpOffice(a.office, b.office) || (a.tier === b.tier ? 0 : a.tier === '主要通路' ? -1 : 1) || cmpChannel(a.channel, b.channel) || zh(a.staff, b.staff) || zh(a.name, b.name));
+}
+function monthBadge(s) {
+  if (s.tier !== '主要通路') return `<span class="mcnt ${s.visits ? 'sec' : 'no'}" title="次要通路不計訪頻">${s.visits} 次</span>`;
+  return `<span class="mcnt ${s.ok ? 'ok' : 'bad'}" title="本月實際訪次／訪次標準">${s.visits}／${s.std}</span>`;
+}
+function cellHtml(wm) {
+  if (!wm) return '';
+  return [...wm.entries()].sort((a, b) => zh(a[0], b[0])).map(([n, bits]) => { const sn = shortName(n); return `<div class="vc" title="${esc(n)}：${esc(vnames(bits))}"><span class="bs">${vtags(bits)}</span><i>${esc(sn.length > 4 ? sn.slice(0, 4) + '…' : sn)}</i></div>`; }).join('');
+}
+function renderDaily() {
+  const D = S.daily; const det = monthDet(); const mi = monthInfo(S.month);
+  if (!D.path) D.path = [];
+  const b = S.cache.byMonth.get(S.month); const maxD = b ? +b.maxD.slice(8, 10) : 0;
+  const chips = (id, opts, key) => { $(id).innerHTML = opts.map(([v, t]) => `<button class="chip ${D[key] === v ? 'on' : ''}" data-v="${v}" type="button">${t}</button>`).join(' '); $(id).onclick = e => { const x = e.target.closest('[data-v]'); if (!x || D[key] === x.dataset.v) return; pushNav(); D[key] = x.dataset.v; D.limit = 150; renderDaily(); renderKpis(); renderHdr(); }; };
+  const base = filteredList();
+  const nT = t => t === '全部' ? base.length : base.filter(s => s.tier === t).length;
+  chips('dg-tier', [['全部', `全部 <span class="n">${fmtN(nT('全部'))}</span>`], ['主要通路', `主要通路 <span class="n">${fmtN(nT('主要通路'))}</span>`], ['次要通路', `次要通路 <span class="n">${fmtN(nT('次要通路'))}</span>`]], 'tier');
+  chips('dg-vis', [['全部', '全部'], ['有去', '本月有去'], ['沒去', '本月沒去'], ['達成', '已達成'], ['未達', '未達']], 'vis');
+  $('dg-title').textContent = `月總覽 ${mi.y} 年 ${mi.m} 月・點店名看該店本月紀錄・點日期看當天去了哪些店`;
+  $('dg-legbox').innerHTML = vlegend(usedBitsOf(det)) + '<span>一格多字＝同一人同一天做了多項，例如 CVS「查藥泡」＝查核＋藥味酒＋雲泡；同一天 2 位以上訪員用虛線隔開</span>';
+  $('dg-legbox').classList.toggle('hidden', !S.legOpen); $('dg-legtog').textContent = S.legOpen ? '🏷️ 圖例說明 ▴' : '🏷️ 圖例說明 ▾';
+  $('dg-legtog').onclick = () => { S.legOpen = !S.legOpen; renderDaily(); };
+  const L = dailyList();
+  const visited = L.filter(s => det.has(s.code)).length;
+  $('dg-count').innerHTML = `${D.path.length ? `<span class="pathbar">範圍：${D.path.map(p => esc(p.val)).join(' › ')} <button type="button" id="dg-path" title="清除範圍">✕</button></span> ` : ''}共 ${fmtN(L.length)} 家・本月有去 ${fmtN(visited)} 家・沒去 ${fmtN(L.length - visited)} 家${b ? `・資料截至 ${b.maxD.slice(5).replace('-', '/')}` : ''}・<b style="color:var(--accent)">上方數字已套用本頁篩選</b> <button class="freset" type="button" id="dg-reset">⟲ 重設本頁篩選</button>`;
+  $('dg-reset').onclick = () => { pushNav(); Object.assign(D, { tier: '全部', vis: '全部', path: [], q: '', limit: 150 }); $('dg-q').value = ''; renderDaily(); renderKpis(); renderHdr(); };
+  const dp = $('dg-path'); if (dp) dp.onclick = () => { pushNav(); D.path = []; renderDaily(); renderKpis(); renderHdr(); };
+  const head = `<tr><th class="sk sk1" style="text-align:left">店名</th><th class="sk sk2">營業所</th><th class="sk sk3">通路／等級</th><th class="sk sk4">負責人</th><th class="sk sk5" title="本月實際訪次／訪次標準">本月</th>${mi.days.map(x => `<th class="dh ${x.we ? 'we' : ''} ${x.d === maxD ? 'td' : ''}" data-d="${x.d}" title="點日期看 ${mi.m}/${x.d} 去了哪些店">${x.d}<small>${WK[x.w]}</small></th>`).join('')}</tr>`;
+  const rows = L.slice(0, D.limit).map(s => {
+    const dm = det.get(s.code);
+    return `<tr><td class="l sk sk1"><button class="slink" data-store="${esc(s.code)}" type="button">${esc(s.name)}</button>${s.tier === '主要通路' ? '' : '<span class="tierb">次要</span>'}</td><td class="c sk sk2">${esc(s.office)}</td><td class="l sk sk3">${esc(chLv(s))}</td><td class="l sk sk4">${esc(shortName(s.staff))}</td><td class="c sk sk5">${monthBadge(s)}</td>` +
+      mi.days.map(x => { const wm = dm && dm.get(x.d); return `<td class="dc ${x.we ? 'we' : ''} ${x.d > maxD ? 'fu' : ''}" ${wm ? `data-store="${esc(s.code)}"` : ''}>${cellHtml(wm)}</td>`; }).join('') + '</tr>';
+  }).join('');
+  $('daily-wrap').innerHTML = L.length ? `<table class="t dg">${head}${rows}</table>${L.length > D.limit ? `<button class="btn sm more" id="dg-more" type="button">再顯示 ${fmtN(Math.min(300, L.length - D.limit))} 家（剩 ${fmtN(L.length - D.limit)}）</button>` : ''}` : '<p style="padding:1rem">目前篩選條件下沒有店家。</p>';
+  const m = $('dg-more'); if (m) m.onclick = () => { D.limit += 300; renderDaily(); };
+  $('daily-wrap').onclick = e => { const st = e.target.closest('[data-store]'); if (st) { openStoreDlg(st.dataset.store); return; } const th = e.target.closest('th[data-d]'); if (th) openDayDlg(+th.dataset.d); };
+}
+function storeByCode(code) { return storesFor(S.month).list.find(s => s.code === code); }
+function openDlg(title, sub, body) { $('dv-title').innerHTML = title; $('dv-sub').innerHTML = sub; $('dv-body').innerHTML = body; const d = $('dlg-visit'); if (!d.open) d.showModal(); $('dv-body').scrollTop = 0; }
+function openStoreDlg(code) {
+  const s = storeByCode(code); if (!s) return; const mi = monthInfo(S.month); const dm = monthDet().get(code);
+  const days = dm ? [...dm.keys()].sort((a, b) => b - a) : [];
+  const st = s.tier !== '主要通路' ? '<span class="st st-sec">次要通路・不計訪頻</span>' : s.ok ? '<span class="st st-ok">達成</span>' : `<span class="st st-bad">未達・還差 ${s.gap} 次</span>`;
+  const rows = days.map(d => { const w = new Date(mi.y, mi.m - 1, d).getDay(); return [...dm.get(d).entries()].map(([n, bits], i) => `<tr><td style="white-space:nowrap">${i ? '' : `<b>${mi.m}/${d}</b>（${WK[w]}）`}</td><td style="white-space:nowrap">${esc(shortName(n))}</td><td>${vtags(bits)} ${esc(vnames(bits))}</td></tr>`).join(''); }).join('');
+  openDlg(`🏪 ${esc(s.name)}`, `${esc(s.office)}・${esc(s.channel)}・${esc(s.type)} ${esc(s.level)}・代碼 ${esc(s.code)}・主訪 ${esc(s.staff)}<br>${mi.m} 月拜訪 <b>${days.length}</b> 天・實際訪次 <b>${s.visits}</b>${s.tier === '主要通路' ? `／標準 ${s.std}` : ''}　${st}`,
+    days.length ? `<table class="mini"><tr><th>日期</th><th>訪員</th><th>做了什麼</th></tr>${rows}</table>` : '<p style="padding:.5rem 0">本月還沒有拜訪紀錄。</p>');
+}
+function dayVisits(d, list) {
+  const det = monthDet(); const g = new Map();
+  for (const s of list) { const wm = det.get(s.code) && det.get(s.code).get(d); if (!wm) continue; for (const [n, bits] of wm) { if (!g.has(n)) g.set(n, []); g.get(n).push({ s, bits }); } }
+  return g;
+}
+function openDayDlg(d) {
+  const mi = monthInfo(S.month); const w = new Date(mi.y, mi.m - 1, d).getDay();
+  const g = dayVisits(d, dailyList()); const names = [...g.keys()].sort((a, b) => g.get(b).length - g.get(a).length || zh(a, b));
+  const total = new Set([].concat(...names.map(n => g.get(n).map(x => x.s.code)))).size;
+  openDlg(`📅 ${mi.y}/${mi.m}/${d}（${WK[w]}）拜訪店家`, `依目前篩選條件：共 <b>${fmtN(total)}</b> 家、<b>${names.length}</b> 位訪員・點店名看該店本月紀錄`,
+    names.length ? names.map(n => `<div class="grp"><h4>👤 ${esc(shortName(n))}<span class="tierb">${g.get(n).length} 家</span></h4><ul>${g.get(n).sort((a, b) => cmpOffice(a.s.office, b.s.office) || zh(a.s.name, b.s.name)).map(x => `<li>${vtags(x.bits)} <button class="slink" data-store="${esc(x.s.code)}" type="button">${esc(x.s.name)}</button> <span style="color:var(--muted);font-size:.78rem">${esc(x.s.office)}・${esc(chLv(x.s))}${x.s.tier === '主要通路' ? '' : '・次要'}</span></li>`).join('')}</ul></div>`).join('') : '<p style="padding:.5rem 0">這天沒有拜訪紀錄。</p>');
 }
 
 /* ---------- 訪次標準與規則 ---------- */
@@ -942,6 +1206,11 @@ function exportXlsx() {
   const a2 = [['營業處', '營業所/課', '通路組合', '通路別', '店家型態', '店家等級', '店家代碼', '店家名稱', '主要訪員', '訪次標準', '實際訪次', '還差', '最近拜訪', '處所訪況'], ...sorted.map(s => [s.branch, s.office, s.tier, s.channel, s.type, s.level, s.code, s.name, s.staff, s.tier === '主要通路' ? s.std : '', s.visits, s.gap, s.last, s.ok === null ? '不計訪頻' : s.ok ? '達成' : '未達'])];
   const ws2 = XLSX.utils.aoa_to_sheet(a2); ws2['!cols'] = [6, 10, 9, 12, 12, 10, 14, 26, 18, 8, 8, 6, 9, 9].map(w => ({ wch: w })); ws2['!autofilter'] = { ref: 'A1:N' + a2.length };
   XLSX.utils.book_append_sheet(wb, ws2, '店家明細');
+  const det = monthDet(); const a3 = [['日期', '星期', '營業所/課', '通路組合', '通路別', '店家等級', '店家代碼', '店家名稱', '主要訪員', '當天訪員', '做了什麼']];
+  for (const s of sorted) { const dm = det.get(s.code); if (!dm) continue; for (const [d, wm] of [...dm.entries()].sort((x, y) => x[0] - y[0])) for (const [n, bits] of wm) { const dt = `${m}-${String(d).padStart(2, '0')}`; a3.push([dt, WK[new Date(dt).getDay()], s.office, s.tier, s.channel, s.level, s.code, s.name, s.staff, n, vnames(bits)]); } }
+  a3.splice(1, a3.length - 1, ...a3.slice(1).sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : cmpOffice(x[2], y[2]) || zh(x[9], y[9])));
+  const ws3 = XLSX.utils.aoa_to_sheet(a3); ws3['!cols'] = [11, 5, 10, 9, 12, 10, 14, 26, 18, 18, 24].map(w => ({ wch: w })); ws3['!autofilter'] = { ref: 'A1:K' + a3.length };
+  XLSX.utils.book_append_sheet(wb, ws3, '每日訪店明細');
   const y = storesFor(m).year;
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['年份', '通路別', '店家型態名稱', '店家階級', '訪次'], ...(S.settings.std[y] || []).map(r => [y, ...r])]), '訪次標準');
   XLSX.writeFile(wb, `訪頻達成_${m.replace('-', '')}_${scope[3] !== '全部' ? scope[3].replace(/、/g, '_') : scope[1] === '全部' ? '全部' : scope[1].replace(/、/g, '_')}.xlsx`);
@@ -1006,9 +1275,10 @@ function buildPayload(offices) {
   const offSet = offices ? new Set(offices) : null;
   const cust = S.cust.filter(c => !offSet || offSet.has(c.office));
   const codes = new Set(cust.map(c => c.code)); const src = srcName();
-  const recs = S.recs[src].filter(r => codes.has(r.code)).map(r => r.mistap ? [r.code, r.ymd, 1] : [r.code, r.ymd]);
+  const staffs = []; const si = new Map(); const sIdx = n => { if (!si.has(n)) { si.set(n, staffs.length); staffs.push(n); } return si.get(n); };
+  const recs = S.recs[src].filter(r => codes.has(r.code)).map(r => [r.code, r.ymd, r.mistap ? 1 : 0, sIdx(r.staff || ''), r.bits || 0]);
   const offs = offices || [...new Set(cust.map(c => c.office))].sort(cmpOffice);
-  return { v: 2, app: APP.ver, createdAt: new Date().toISOString(), offices: offs, month: S.month, settings: { ...S.settings, source: src }, src, keys: CUST_KEYS, cust: cust.map(c => CUST_KEYS.map(k => c[k])), recs };
+  return { v: 3, staffs, app: APP.ver, createdAt: new Date().toISOString(), offices: offs, month: S.month, settings: { ...S.settings, source: src }, src, keys: CUST_KEYS, cust: cust.map(c => CUST_KEYS.map(k => c[k])), recs };
 }
 async function buildSnapshotHtml(offices) {
   const json = JSON.stringify(await encryptObj(buildPayload(offices))).replace(/</g, '\\u003c');
@@ -1037,7 +1307,7 @@ function applyPayload(p) {
   S.viewOnly = true; S.snapMeta = p; $('btn-lock').classList.remove('hidden');
   S.settings = Object.assign(defaultSettings(), p.settings);
   S.cust = p.v >= 2 ? p.cust.map(a => { const o = {}; (p.keys || CUST_KEYS).forEach((k, i) => o[k] = a[i]); return o; }) : p.cust;
-  S.recs = { visit: [], task: [] }; S.recs[p.src] = p.recs.map(r => ({ code: r[0], ymd: r[1], mistap: !!r[2] }));
+  S.recs = { visit: [], task: [] }; S.recs[p.src] = p.recs.map(r => ({ code: r[0], ymd: r[1], mistap: !!r[2], staff: p.staffs && r[3] != null ? p.staffs[r[3]] : '', bits: r[4] || 0 }));
   S.cache = null;
 }
 async function restoreSnapshot(el) {
@@ -1090,7 +1360,7 @@ const MV_LS = 'fv-mview', MV_THEME = 'fv-mview-theme';
 const MQ = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
 const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const lsSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } };
-const MV_TABS = [['sum', '總覽', '📊'], ['office', '營業所', '🏢'], ['store', '店家', '🏪'], ['staff', '訪員', '👤']];
+const MV_TABS = [['sum', '總覽', '📊'], ['office', '營業所', '🏢'], ['store', '店家', '🏪'], ['daily', '每日', '📅'], ['staff', '訪員', '👤']];
 const MV_CH_C = { '傳統通路': 'var(--violet)', 'CVS通路': 'var(--coral)', '連鎖超市通路': 'var(--teal)', '量販通路': 'var(--amber)', '即飲通路': 'var(--blue)' };
 const MV_TONE_C = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)', neu: 'var(--sub)' };
 const MV_TONE_T = { ok: '已達成', warn: '接近', bad: '未達', neu: '—' };
@@ -1164,14 +1434,14 @@ function mvBar() {
 }
 function mvTabs() {
   const L = filteredList(); const main = L.filter(s => s.tier === '主要通路');
-  const n = { sum: '', office: new Set(L.map(s => s.office)).size, store: main.filter(s => s.ok === false).length, staff: new Set(main.map(s => s.staff)).size };
+  const n = { sum: '', daily: '', office: new Set(L.map(s => s.office)).size, store: main.filter(s => s.ok === false).length, staff: new Set(main.map(s => s.staff)).size };
   $('mv-tabs').innerHTML = MV_TABS.map(([k, t, c]) => `<button class="mtab ${S.mtab === k ? 'on' : ''}" data-m="${k}" type="button"><span class="ic">${c}</span>${t}${n[k] !== '' ? `<span class="n" ${k === 'store' ? 'style="background:var(--badbg);color:var(--bad-ink)" title="未達店家數"' : ''}>${fmtN(n[k])}</span>` : ''}</button>`).join('');
   $('mv-tabs').onclick = e => { const t = e.target.closest('[data-m]'); if (!t || t.dataset.m === S.mtab) return; mvGo(() => { S.mtab = t.dataset.m; }); };
 }
 function mvPanel() {
   const p = $('mv-panel');
   if (!S.cache.months.length) { p.innerHTML = '<div class="empty">還沒有拜訪資料。</div>'; return; }
-  if (S.mtab === 'office') mvOffice(p); else if (S.mtab === 'store') mvStore(p); else if (S.mtab === 'staff') mvStaff(p); else mvSum(p);
+  if (S.mtab === 'office') mvOffice(p); else if (S.mtab === 'store') mvStore(p); else if (S.mtab === 'daily') mvDaily(p); else if (S.mtab === 'staff') mvStaff(p); else mvSum(p);
 }
 function mvSum(p) {
   const L = filteredList(); const a = agg(L); const main = L.filter(s => s.tier === '主要通路');
@@ -1180,7 +1450,8 @@ function mvSum(p) {
     mvRing('訪店達成率 (F)', fmtP(a.F), a.F, MV_TONE_C[tone], '') +
     mvRing('已達成店家 (E)', `${fmtN(a.E)}<small> / ${fmtN(a.N)} 家</small>`, a.N ? a.E / a.N : 0, 'var(--teal)', '達成') +
     mvRing('本月已拜訪', `${fmtN(visited)}<small> / ${fmtN(a.N)} 家</small>`, a.N ? visited / a.N : 0, 'var(--blue)', '全部') +
-    mvRing('未達訪次 (D)', `${fmtN(a.D)}<small> 家</small>`, a.A ? a.D / a.A : 0, 'var(--coral)', '未達') + `</div>
+    mvRing('未達訪次 (D)', `${fmtN(a.D)}<small> 家</small>`, a.A ? a.D / a.A : 0, 'var(--coral)', '未達') +
+    mvRing('次要通路已訪', `${fmtN(a.V2)}<small> / ${fmtN(a.N2)} 家</small>`, a.N2 ? a.V2 / a.N2 : 0, 'var(--blue)', '次要已訪') + `</div>
     <p class="hint">💡 拜訪總次數 ${fmtN(a.B)} 次・平均每店 ${fmt2(a.C)} 次・次要通路 ${fmtN(a.N2)} 家（不計訪頻）。點圓環可看店家。</p>`;
   const byCh = mvGroup(main, 'channel');
   const chs = [...byCh.keys()].sort(cmpChannel);
@@ -1206,7 +1477,7 @@ function mvOffice(p) {
   p.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.mvOffSort = b.dataset.s; mvOffice(p); });
   p.querySelectorAll('[data-off]').forEach(c => c.onclick = () => mvDrill('office', c.dataset.off));
 }
-const MV_ST = [['未達', '未達'], ['未去', '尚未拜訪'], ['達成', '達成'], ['次要', '次要通路'], ['全部', '全部']];
+const MV_ST = [['未達', '未達'], ['未去', '尚未拜訪'], ['達成', '達成'], ['次要', '次要通路'], ['次要已訪', '次要已訪'], ['全部', '全部']];
 function mvRec(s, q) {
   const main = s.tier === '主要通路';
   const st = !main ? '<span class="tag t-ch">次要・不計訪頻</span>' : s.ok ? `<span class="tag t-ok">訪 ${s.visits}／標準 ${s.std}</span>` : `<span class="tag t-bad">訪 ${s.visits}／標準 ${s.std}</span><span class="tag t-warn">還差 ${s.gap}</span>`;
@@ -1252,6 +1523,26 @@ function mvStaff(p) {
   p.querySelectorAll('[data-sf]').forEach(r => r.onclick = () => mvDrill('staff', r.dataset.sf));
   const m = $('mv-smore'); if (m) m.onclick = () => { S.mvStaffLim += 200; mvStaff(p); };
 }
+
+// 手機版「每日」：上方日期（新到舊），下面是當天去的店，依訪員分組
+function mvDaily(p) {
+  const det = monthDet(); const mi = monthInfo(S.month); const D = S.daily;
+  let base = filteredList(); if (D.tier !== '全部') base = base.filter(s => s.tier === D.tier);
+  const cnt = new Map(); for (const s of base) { const dm = det.get(s.code); if (dm) for (const d of dm.keys()) cnt.set(d, (cnt.get(d) || 0) + 1); }
+  const withData = [...cnt.keys()].sort((a, b) => b - a);
+  if (!S.mvDay || !cnt.has(S.mvDay)) S.mvDay = withData[0] || 0;
+  const days = mi.days.slice().reverse();
+  const g = S.mvDay ? dayVisits(S.mvDay, base) : new Map(); const names = [...g.keys()].sort((a, b) => g.get(b).length - g.get(a).length || zh(a, b));
+  const w = S.mvDay ? new Date(mi.y, mi.m - 1, S.mvDay).getDay() : 0;
+  p.innerHTML = `<div class="tools">${[['全部', '全部'], ['主要通路', '主要通路'], ['次要通路', '次要通路']].map(([k, t]) => `<button class="btn ${D.tier === k ? 'on' : ''}" data-tier="${k}" type="button">${t}</button>`).join('')}</div>
+    <div class="dchips">${days.map(x => `<button class="dchip ${x.we ? 'we' : ''} ${x.d === S.mvDay ? 'on' : ''} ${cnt.has(x.d) ? '' : 'none'}" data-d="${x.d}" type="button">${mi.m}/${x.d}<small>${WK[x.w]}・${fmtN(cnt.get(x.d) || 0)} 家</small></button>`).join('')}</div>
+    <details class="sec" style="--sc:var(--amber)"><summary>🏷️ 格子裡的字代表什麼</summary><div class="sec-body"><p class="hint legend" style="margin:0">${vlegend(usedBitsOf(det))}</p></div></details>
+    <p class="cnt">${S.mvDay ? `${mi.m}/${S.mvDay}（${WK[w]}）去了 ${fmtN(cnt.get(S.mvDay) || 0)} 家・${names.length} 位訪員（點訪員展開、點店名看本月紀錄）` : '本月還沒有拜訪紀錄'}</p>
+    ${names.map(n => `<details class="office" ${names.length === 1 ? 'open' : ''} style="--sc:var(--blue)"><summary>👤 ${esc(shortName(n))}<span class="badge tag" style="margin-left:auto;color:#fff">${g.get(n).length} 家</span></summary><div class="recs">${g.get(n).sort((a, b) => cmpOffice(a.s.office, b.s.office) || zh(a.s.name, b.s.name)).map(x => `<div class="rec click" data-store="${esc(x.s.code)}"><div class="top"><span class="store">${esc(x.s.name)}</span><span class="vtags">${vtags(x.bits)}</span>${x.s.tier === '主要通路' ? '' : '<span class="tag t-ch">次要</span>'}</div><div class="info">${esc(x.s.office)}・${esc(chLv(x.s))}・本月 ${x.s.visits} 次${x.s.tier === '主要通路' ? `／標準 ${x.s.std}` : ''}</div></div>`).join('')}</div></details>`).join('')}`;
+  p.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => { if (D.tier === b.dataset.tier) return; mvGo(() => { D.tier = b.dataset.tier; }); });
+  p.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (d === S.mvDay) return; mvGo(() => { S.mvDay = d; }); });
+  p.querySelectorAll('[data-store]').forEach(r => r.onclick = () => openStoreDlg(r.dataset.store));
+}
 function mvFoot() {
   $('mv-foot').innerHTML = `<span>${esc(APP.ver)}・畫面文字依目前篩選條件計算</span><button type="button" id="mv-f-desk">💻 切換到電腦版</button><button type="button" id="mv-f-xlsx">📊 匯出 Excel</button>${S.viewOnly ? '<button type="button" id="mv-f-lock">🔐 登出</button>' : ''}`;
   $('mv-f-desk').onclick = () => mvSet('d'); $('mv-f-xlsx').onclick = exportXlsx;
@@ -1292,7 +1583,10 @@ $('btn-back').onclick = () => {
   if (history.state && history.state.fvNav) history.back(); else goBack(); };
 window.addEventListener('popstate', () => goBack());
 document.addEventListener('keydown', e => { if (e.altKey && e.key === 'ArrowLeft' && S.nav.length) { e.preventDefault(); $('btn-back').click(); } });
-$('q').oninput = e => { S.detail.q = e.target.value; S.detail.limit = 500; renderDetail(); };
+$('q').oninput = e => { S.detail.q = e.target.value; S.detail.limit = 500; renderDetail(); renderAfil(); };
+let dgT = 0; $('dg-q').oninput = e => { clearTimeout(dgT); dgT = setTimeout(() => { S.daily.q = e.target.value; S.daily.limit = 150; renderDaily(); renderKpis(); renderAfil(); }, 250); };
+$('dv-close').onclick = () => $('dlg-visit').close();
+$('dlg-visit').addEventListener('click', e => { if (e.target.id === 'dlg-visit') $('dlg-visit').close(); const st = e.target.closest('#dv-body [data-store]'); if (st) openStoreDlg(st.dataset.store); });
 window.__FV = { S, ingestWorkbook, renderEntry, enterApp, storesFor, agg, filteredList, buildSnapshotHtml, buildPayload, checkUpdate, encryptObj };
 
 (function boot() {
